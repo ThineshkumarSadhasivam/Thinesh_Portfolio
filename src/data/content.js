@@ -58,6 +58,10 @@ const content = {
     index: "01",
     label: "Hero",
     word: "PORTFOLIO",
+    banner: {
+      src: "/hero-banner.jpg",
+      alt: "",
+    },
     primaryCta: { label: "View Projects", href: "#projects" },
     secondaryCta: { label: "Get in Touch", href: "#contact" },
   },

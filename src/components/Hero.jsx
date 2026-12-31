@@ -4,16 +4,26 @@ import content from "../data/content"
 import Reveal from "./Reveal"
 
 export default function Hero() {
+  const bannerRef = useRef(null)
   const portraitRef = useRef(null)
   const metaRef = useRef(null)
   const [portraitFailed, setPortraitFailed] = useState(false)
   const { hero, name, role, availability, location, portrait } = content
 
   const onReveal = (tl) => {
-    const root = portraitRef.current?.closest("[data-reveal-root]")
+    const root = bannerRef.current?.closest("[data-reveal-root]")
     const letters = root
       ? gsap.utils.toArray(".hero-letter", root)
       : gsap.utils.toArray(".hero-letter")
+
+    if (bannerRef.current) {
+      gsap.set(bannerRef.current, { scale: 1.08, autoAlpha: 0.7 })
+      tl.to(
+        bannerRef.current,
+        { scale: 1, autoAlpha: 1, duration: 1.35, ease: "power3.out" },
+        "content",
+      )
+    }
 
     gsap.set(letters, { yPercent: 115 })
     tl.to(
@@ -61,9 +71,26 @@ export default function Hero() {
         frameClassName="top-16 right-3 bottom-44 left-3 sm:right-4 sm:bottom-32 sm:left-4"
         onReveal={onReveal}
       >
+        {hero.banner?.src && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-3 top-16 bottom-44 z-0 overflow-hidden bg-ink sm:inset-x-4 sm:bottom-32"
+          >
+            <img
+              ref={bannerRef}
+              src={hero.banner.src}
+              alt={hero.banner.alt}
+              className="h-full w-full object-cover object-[50%_72%] select-none"
+              draggable="false"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-ink/60 via-ink/20 to-ink/55" />
+            <div className="absolute inset-0 bg-gradient-to-r from-ink/55 via-transparent to-ink/45" />
+          </div>
+        )}
+
         <p
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-[42%] z-0 -translate-y-1/2 text-center font-heading leading-[0.8] text-paper sm:top-[44%]"
+          className="pointer-events-none absolute inset-x-0 top-[40%] z-10 -translate-y-1/2 text-center font-heading leading-[0.8] text-paper drop-shadow-[0_12px_36px_rgba(12,12,11,0.65)] sm:top-[42%]"
         >
           <span className="inline-flex max-w-full flex-nowrap justify-center text-[clamp(3rem,13.6vw,13.25rem)]">
             {hero.word.split("").map((char, i) => (
@@ -74,14 +101,14 @@ export default function Hero() {
           </span>
         </p>
 
-        <div className="pointer-events-none absolute inset-x-0 top-20 bottom-44 z-10 flex items-end justify-center sm:bottom-32">
+        <div className="pointer-events-none absolute inset-x-0 top-20 bottom-44 z-20 flex items-end justify-center sm:bottom-32">
           {!portraitFailed && (
             <img
               ref={portraitRef}
               src={portrait.src}
               alt={portrait.alt}
               onError={() => setPortraitFailed(true)}
-              className="h-full w-auto max-w-[min(88vw,500px)] object-contain object-bottom select-none"
+              className="h-full w-auto max-w-[min(88vw,500px)] object-contain object-bottom drop-shadow-[0_18px_40px_rgba(0,0,0,0.7)] select-none"
               draggable="false"
             />
           )}
@@ -90,7 +117,7 @@ export default function Hero() {
         <div ref={metaRef} className="pointer-events-none absolute inset-0 z-20">
           <p
             data-meta
-            className="absolute top-[4.85rem] right-8 text-[10px] font-medium uppercase tracking-[0.22em] text-muted sm:right-10"
+            className="absolute top-[4.85rem] right-8 text-[10px] font-medium uppercase tracking-[0.22em] text-paper/80 sm:right-10"
           >
             {location}
           </p>
