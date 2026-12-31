@@ -1,7 +1,9 @@
-import { useRef, useState } from "react"
+import { Suspense, lazy, useRef, useState } from "react"
 import gsap from "gsap"
 import content from "../data/content"
 import Reveal from "./Reveal"
+
+const DotSphere = lazy(() => import("./DotSphere"))
 
 const INITIAL_FORM = {
   name: "",
@@ -35,6 +37,21 @@ function getFormConfig(recipientEmail) {
   }
 }
 
+function SphereFallback() {
+  return (
+    <div
+      className="mx-auto flex aspect-square w-full max-w-[440px] items-center justify-center rounded-full border border-accent/20"
+      style={{
+        background:
+          "radial-gradient(circle, rgba(255,42,60,0.18) 0%, rgba(59,8,19,0.24) 48%, transparent 72%)",
+      }}
+      aria-hidden="true"
+    >
+      <div className="h-3/4 w-3/4 rounded-full border border-dashed border-accent/35" />
+    </div>
+  )
+}
+
 export default function Contact() {
   const scopeRef = useRef(null)
   const {
@@ -48,8 +65,9 @@ export default function Contact() {
     location,
     timezone,
   } = content
+
   const [form, setForm] = useState(INITIAL_FORM)
-  const [status, setStatus] = useState("idle") // "idle" | "sending" | "success" | "error"
+  const [status, setStatus] = useState("idle")
   const [errorMessage, setErrorMessage] = useState("")
   const [submittedName, setSubmittedName] = useState("")
   const [submittedTopic, setSubmittedTopic] = useState("")
@@ -65,8 +83,8 @@ export default function Contact() {
       {
         autoAlpha: 1,
         y: 0,
-        duration: 0.6,
-        stagger: 0.08,
+        duration: 0.52,
+        stagger: 0.06,
         ease: "power3.out",
       },
       "content+=0.05",
@@ -105,7 +123,6 @@ export default function Contact() {
   const handleSubmit = async (event) => {
     event.preventDefault()
 
-    // Silently ignore obvious bot submissions
     if (form.botcheck) return
 
     if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
@@ -120,7 +137,6 @@ export default function Contact() {
     }
 
     const config = getFormConfig(email)
-
     setStatus("sending")
     setErrorMessage("")
 
@@ -137,9 +153,7 @@ export default function Contact() {
         })
         response = await fetch("https://api.web3forms.com/submit", {
           method: "POST",
-          headers: {
-            Accept: "application/json",
-          },
+          headers: { Accept: "application/json" },
           body,
         })
         const data = await response.json().catch(() => ({}))
@@ -182,9 +196,7 @@ export default function Contact() {
         })
         response = await fetch(config.endpoint, {
           method: "POST",
-          headers: {
-            Accept: "application/json",
-          },
+          headers: { Accept: "application/json" },
           body,
         })
         const data = await response.json().catch(() => ({}))
@@ -222,283 +234,254 @@ export default function Contact() {
   )}&body=${encodeURIComponent(form.message)}`
 
   const isSending = status === "sending"
+  const profileLinks = socials.filter(
+    (s) => s.label !== "Email" && s.label !== "Phone",
+  )
 
   return (
-    <section
-      id="contact"
-      className="relative scroll-mt-14 overflow-hidden py-4"
-    >
+    <section id="contact" className="relative scroll-mt-20 py-16 sm:py-24">
       <Reveal
-        index={contact.index}
         label={contact.label}
-        frameClassName="top-4 right-3 bottom-4 left-3 sm:right-4 sm:left-4"
         contentClassName="flex min-h-[82svh] items-center"
         onReveal={onReveal}
       >
         <div
           ref={scopeRef}
-          className="mx-auto w-full max-w-6xl px-6 py-20 sm:px-14 sm:py-24"
+          className="mx-auto w-full max-w-6xl px-5 sm:px-10"
         >
-          <div className="grid gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
-            <div>
-              <p
-                data-stagger
-                className="text-[11px] font-medium uppercase tracking-[0.22em] text-accent"
-              >
-                {contact.kicker}
-              </p>
-              <h2
-                data-stagger
-                className="mt-3 font-heading text-[clamp(2.8rem,6vw,5.25rem)] leading-[0.95] tracking-wide text-paper"
-              >
-                {contact.heading}
-              </h2>
-              <p
-                data-stagger
-                className="mt-4 max-w-md text-sm leading-relaxed text-muted sm:text-base"
-              >
-                {contact.lede}
-              </p>
+          {/* Two-line Anton heading */}
+          <div data-reveal-slot="Heading" data-stagger className="max-w-xl">
+            <h2 className="font-heading text-[clamp(2.8rem,6.6vw,5.6rem)] leading-[0.95] tracking-wide text-paper">
+              <span className="block">{contact.headingLine1}</span>
+              <span className="heading-italic block">
+                {contact.headingLine2}
+              </span>
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
+              {contact.lede}
+            </p>
+          </div>
 
-              <div
-                data-stagger
-                className="mt-8 border border-line bg-surface p-5 sm:p-6"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3 text-[10px] uppercase tracking-[0.22em] text-muted">
-                  <span className="flex items-center gap-2">
-                    <span
-                      className="h-1.5 w-1.5 rounded-full bg-accent"
-                      aria-hidden="true"
-                    />
-                    {availability}
-                  </span>
-                  <span>{timezone}</span>
-                </div>
-                <p className="mt-4 text-[13px] font-semibold text-paper sm:text-lg">
-                  {email}
-                </p>
-                <p className="mt-1 text-sm text-muted">
-                  <a href={phoneHref} className="transition-colors hover:text-accent">
-                    +91 {phone}
-                  </a>{" "}
-                  · {location}
-                </p>
-                <p className="mt-1 text-xs text-muted">{contact.responseTime}</p>
-                <div className="mt-5 flex flex-wrap gap-2.5 text-[11px] uppercase tracking-[0.18em]">
-                  <button
-                    type="button"
-                    onClick={handleCopyEmail}
-                    className="cursor-pointer border border-accent bg-accent px-3.5 py-2 font-medium text-ink transition-colors hover:bg-transparent hover:text-accent"
-                  >
-                    {copiedEmail ? "Email Copied" : "Copy Email"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleCopyPhone}
-                    className="cursor-pointer border border-line px-3.5 py-2 text-paper/90 transition-colors hover:border-accent hover:text-accent"
-                  >
-                    {copiedPhone ? "Phone Copied" : "Copy Phone"}
-                  </button>
+          <div className="mt-12 grid gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-12">
+            {/* Left: Contact buttons + working form */}
+            <div data-reveal-slot="Form" data-stagger className="space-y-6">
+              <div className="flex flex-wrap gap-2.5 text-[11px] font-medium uppercase tracking-[0.14em]">
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="cursor-pointer rounded-full bg-accent px-4 py-2 text-paper shadow-[0_0_20px_rgba(255,42,60,0.35)] transition-colors hover:bg-accent-dim"
+                >
+                  {copiedEmail ? "Email Copied" : "Copy Email"}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopyPhone}
+                  className="cursor-pointer rounded-full border border-paper/15 bg-paper/5 px-4 py-2 text-paper/90 transition-colors hover:border-accent hover:text-accent"
+                >
+                  {copiedPhone ? "Phone Copied" : "Copy Phone"}
+                </button>
+                <a
+                  href={resumeUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-full border border-paper/15 bg-paper/5 px-4 py-2 text-paper/90 transition-colors hover:border-accent hover:text-accent"
+                >
+                  Resume PDF
+                </a>
+                {profileLinks.map((social) => (
                   <a
-                    href={resumeUrl}
+                    key={social.label}
+                    href={social.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="border border-line px-3.5 py-2 text-paper/90 transition-colors hover:border-accent hover:text-accent"
+                    className="rounded-full border border-paper/15 bg-paper/5 px-4 py-2 text-paper/85 transition-colors hover:border-accent hover:text-accent"
                   >
-                    Resume PDF
+                    {social.label}
                   </a>
-                </div>
+                ))}
               </div>
 
-              <div data-stagger className="mt-8">
-                <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-muted">
-                  Profiles & Direct Links
-                </p>
-                <ul className="mt-3 divide-y divide-line border-y border-line">
-                  {socials.map((social) => {
-                    const isExternal = social.href.startsWith("http")
-                    return (
-                      <li key={social.label}>
-                        <a
-                          href={social.href}
-                          target={isExternal ? "_blank" : undefined}
-                          rel={isExternal ? "noreferrer" : undefined}
-                          className="group flex items-center justify-between gap-4 py-3.5 text-sm transition-colors hover:text-accent"
-                        >
-                          <span className="shrink-0 font-medium text-paper group-hover:text-accent">
-                            {social.label}
-                          </span>
-                          <span className="flex min-w-0 items-center gap-2 truncate text-xs text-muted group-hover:text-accent">
-                            <span className="truncate">{social.handle}</span>
-                          </span>
-                        </a>
-                      </li>
-                    )
-                  })}
-                </ul>
+              <div className="glass-card rounded-2xl p-6 sm:p-8">
+                {status === "success" ? (
+                  <div className="space-y-4" aria-live="polite">
+                    <div className="rounded-xl border border-accent/45 bg-accent/10 p-5">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-accent">
+                        Message Sent
+                      </p>
+                      <p className="mt-2 text-lg font-medium text-paper">
+                        Thanks, {submittedName}.
+                      </p>
+                      <p className="mt-1 text-sm leading-relaxed text-paper/80">
+                        Your message regarding{" "}
+                        <span className="text-paper">{submittedTopic}</span> has
+                        been delivered. I will reply soon.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setStatus("idle")}
+                      className="cursor-pointer rounded-full border border-paper/15 bg-paper/5 px-4 py-2 text-[11px] font-medium uppercase tracking-[0.14em] text-paper/90 transition-colors hover:border-accent hover:text-accent"
+                    >
+                      Send Another Message
+                    </button>
+                  </div>
+                ) : (
+                  <form
+                    onSubmit={handleSubmit}
+                    noValidate
+                    aria-busy={isSending}
+                    className="space-y-5"
+                  >
+                    <input
+                      type="checkbox"
+                      name="botcheck"
+                      checked={Boolean(form.botcheck)}
+                      onChange={(event) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          botcheck: event.target.checked ? "1" : "",
+                        }))
+                      }
+                      className="hidden"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      aria-hidden="true"
+                    />
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <label className="block">
+                        <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-muted">
+                          Your Name
+                        </span>
+                        <input
+                          type="text"
+                          name="name"
+                          required
+                          disabled={isSending}
+                          value={form.name}
+                          onChange={handleChange}
+                          placeholder="Recruiter or collaborator"
+                          className="mt-2 w-full rounded-xl border border-paper/12 bg-ink/80 px-4 py-2.5 text-sm text-paper placeholder:text-muted/55 focus:border-accent focus:outline-none disabled:opacity-60"
+                        />
+                      </label>
+                      <label className="block">
+                        <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-muted">
+                          Email Address
+                        </span>
+                        <input
+                          type="email"
+                          name="email"
+                          required
+                          disabled={isSending}
+                          value={form.email}
+                          onChange={handleChange}
+                          placeholder="you@company.com"
+                          className="mt-2 w-full rounded-xl border border-paper/12 bg-ink/80 px-4 py-2.5 text-sm text-paper placeholder:text-muted/55 focus:border-accent focus:outline-none disabled:opacity-60"
+                        />
+                      </label>
+                    </div>
+
+                    <div>
+                      <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-muted">
+                        Topic
+                      </span>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {contact.topics.map((topic) => {
+                          const isSelected = form.topic === topic
+                          return (
+                            <button
+                              key={topic}
+                              type="button"
+                              disabled={isSending}
+                              onClick={() =>
+                                setForm((prev) => ({ ...prev, topic }))
+                              }
+                              className={`cursor-pointer rounded-full border px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.14em] transition-colors disabled:opacity-60 ${
+                                isSelected
+                                  ? "border-accent bg-accent text-paper"
+                                  : "border-paper/12 bg-ink/70 text-muted hover:border-accent hover:text-paper"
+                              }`}
+                            >
+                              {topic}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+
+                    <label className="block">
+                      <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-muted">
+                        Message
+                      </span>
+                      <textarea
+                        name="message"
+                        rows={4}
+                        required
+                        disabled={isSending}
+                        value={form.message}
+                        onChange={handleChange}
+                        placeholder="Share details about the internship, project, or collaboration..."
+                        className="mt-2 w-full resize-y rounded-xl border border-paper/12 bg-ink/80 px-4 py-2.5 text-sm text-paper placeholder:text-muted/55 focus:border-accent focus:outline-none disabled:opacity-60"
+                      />
+                    </label>
+
+                    {status === "error" && errorMessage && (
+                      <p
+                        role="alert"
+                        aria-live="assertive"
+                        className="rounded-xl border border-accent/50 bg-accent/10 px-4 py-2.5 text-xs leading-relaxed text-accent"
+                      >
+                        {errorMessage}
+                      </p>
+                    )}
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                      <button
+                        type="submit"
+                        disabled={isSending}
+                        className="cursor-pointer rounded-full bg-accent px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-paper shadow-[0_0_24px_rgba(255,42,60,0.4)] transition-colors hover:bg-accent-dim disabled:cursor-wait disabled:opacity-70"
+                      >
+                        {isSending ? "Sending..." : "Send Message"}
+                      </button>
+                      <a
+                        href={mailtoHref}
+                        className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted transition-colors hover:text-accent"
+                      >
+                        Or use email app
+                      </a>
+                    </div>
+                  </form>
+                )}
               </div>
             </div>
 
-            <div data-stagger className="border border-line bg-surface p-5 sm:p-8">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line pb-4">
-                <h3 className="font-heading text-2xl tracking-wide text-paper">
-                  Send a Message
-                </h3>
-                <span className="shrink-0 text-[10px] uppercase tracking-[0.2em] text-muted">
-                  Direct Form
-                </span>
-              </div>
-
-              {status === "success" ? (
-                <div className="mt-6 space-y-4" aria-live="polite">
-                  <div className="border border-accent/60 bg-ink p-5">
-                    <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-accent">
-                      Message Sent
-                    </p>
-                    <p className="mt-2 text-base font-medium text-paper">
-                      Thanks, {submittedName}.
-                    </p>
-                    <p className="mt-1 text-sm leading-relaxed text-muted">
-                      Your message regarding{" "}
-                      <span className="text-paper">{submittedTopic}</span> has
-                      been delivered. I will reply as soon as I can.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setStatus("idle")}
-                    className="cursor-pointer border border-line px-4 py-2 text-[11px] uppercase tracking-[0.18em] text-paper/90 transition-colors hover:border-accent hover:text-accent"
-                  >
-                    Send Another Message
-                  </button>
-                </div>
-              ) : (
-                <form
-                  onSubmit={handleSubmit}
-                  noValidate
-                  aria-busy={isSending}
-                  className="mt-6 space-y-5"
-                >
-                  <input
-                    type="checkbox"
-                    name="botcheck"
-                    checked={Boolean(form.botcheck)}
-                    onChange={(event) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        botcheck: event.target.checked ? "1" : "",
-                      }))
-                    }
-                    className="hidden"
-                    tabIndex={-1}
-                    autoComplete="off"
+            {/* Right: Lazy-loaded rotating 3D sphere of colored dots */}
+            <div
+              data-reveal-slot="Sphere"
+              data-stagger
+              className="flex flex-col items-center justify-center text-center"
+            >
+              <Suspense fallback={<SphereFallback />}>
+                <DotSphere />
+              </Suspense>
+              <div className="mt-4 space-y-1 text-xs text-muted">
+                <p className="flex items-center justify-center gap-2 uppercase tracking-[0.18em] text-paper/85">
+                  <span
+                    className="h-2 w-2 rounded-full bg-accent shadow-[0_0_10px_rgba(255,42,60,0.9)]"
                     aria-hidden="true"
                   />
-
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <label className="block">
-                      <span className="text-[10px] font-medium uppercase tracking-[0.22em] text-muted">
-                        Your Name
-                      </span>
-                      <input
-                        type="text"
-                        name="name"
-                        required
-                        disabled={isSending}
-                        value={form.name}
-                        onChange={handleChange}
-                        placeholder="Recruiter or collaborator"
-                        className="mt-2 w-full border border-line bg-ink px-3.5 py-2.5 text-sm text-paper placeholder:text-muted/50 focus:border-accent focus:outline-none disabled:opacity-60"
-                      />
-                    </label>
-                    <label className="block">
-                      <span className="text-[10px] font-medium uppercase tracking-[0.22em] text-muted">
-                        Email Address
-                      </span>
-                      <input
-                        type="email"
-                        name="email"
-                        required
-                        disabled={isSending}
-                        value={form.email}
-                        onChange={handleChange}
-                        placeholder="you@company.com"
-                        className="mt-2 w-full border border-line bg-ink px-3.5 py-2.5 text-sm text-paper placeholder:text-muted/50 focus:border-accent focus:outline-none disabled:opacity-60"
-                      />
-                    </label>
-                  </div>
-
-                  <div>
-                    <span className="text-[10px] font-medium uppercase tracking-[0.22em] text-muted">
-                      Topic
-                    </span>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {contact.topics.map((topic) => {
-                        const isSelected = form.topic === topic
-                        return (
-                          <button
-                            key={topic}
-                            type="button"
-                            disabled={isSending}
-                            onClick={() =>
-                              setForm((prev) => ({ ...prev, topic }))
-                            }
-                            className={`cursor-pointer border px-3 py-1.5 text-[10px] uppercase tracking-[0.16em] transition-colors disabled:opacity-60 ${
-                              isSelected
-                                ? "border-accent bg-accent font-medium text-ink"
-                                : "border-line bg-ink text-muted hover:border-accent hover:text-paper"
-                            }`}
-                          >
-                            {topic}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>
-
-                  <label className="block">
-                    <span className="text-[10px] font-medium uppercase tracking-[0.22em] text-muted">
-                      Message
-                    </span>
-                    <textarea
-                      name="message"
-                      rows={4}
-                      required
-                      disabled={isSending}
-                      value={form.message}
-                      onChange={handleChange}
-                      placeholder="Share details about the internship, project, or collaboration..."
-                      className="mt-2 w-full resize-y border border-line bg-ink px-3.5 py-2.5 text-sm text-paper placeholder:text-muted/50 focus:border-accent focus:outline-none disabled:opacity-60"
-                    />
-                  </label>
-
-                  {status === "error" && errorMessage && (
-                    <p
-                      role="alert"
-                      aria-live="assertive"
-                      className="border border-accent/60 bg-accent/10 px-3.5 py-2.5 text-xs leading-relaxed text-accent"
-                    >
-                      {errorMessage}
-                    </p>
-                  )}
-
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                    <button
-                      type="submit"
-                      disabled={isSending}
-                      className="cursor-pointer border border-accent bg-accent px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.18em] text-ink transition-colors hover:bg-transparent hover:text-accent disabled:cursor-wait disabled:opacity-70"
-                    >
-                      {isSending ? "Sending..." : "Send Message"}
-                    </button>
-                    <a
-                      href={mailtoHref}
-                      className="text-[11px] uppercase tracking-[0.18em] text-muted transition-colors hover:text-accent"
-                    >
-                      Or use email app
-                    </a>
-                  </div>
-                </form>
-              )}
+                  {availability}
+                </p>
+                <p>
+                  {email} ·{" "}
+                  <a href={phoneHref} className="transition-colors hover:text-accent">
+                    +91 {phone}
+                  </a>
+                </p>
+                <p>
+                  {location} · {timezone}
+                </p>
+              </div>
             </div>
           </div>
         </div>

@@ -4,61 +4,100 @@ import { ScrollTrigger } from "gsap/ScrollTrigger"
 
 gsap.registerPlugin(ScrollTrigger)
 
-const BRACKETS = [
-  "top-0 left-0 border-l border-t",
-  "top-0 right-0 border-r border-t",
-  "bottom-0 left-0 border-b border-l",
-  "bottom-0 right-0 border-r border-b",
+const CURSOR_PALETTE = [
+  "#ff2a3c",
+  "#f59e0b",
+  "#38bdf8",
+  "#a855f7",
+  "#10b981",
+  "#fb7185",
 ]
 
-function Outline({ className = "inset-0" }) {
-  return (
-    <div className={`absolute ${className}`}>
-      <span
-        data-reveal-line="x"
-        className="absolute top-0 left-0 h-px w-full origin-left bg-accent"
-      />
-      <span
-        data-reveal-line="y"
-        className="absolute top-0 right-0 h-full w-px origin-top bg-accent"
-      />
-      <span
-        data-reveal-line="x"
-        className="absolute right-0 bottom-0 h-px w-full origin-right bg-accent"
-      />
-      <span
-        data-reveal-line="y"
-        className="absolute bottom-0 left-0 h-full w-px origin-bottom bg-accent"
-      />
-    </div>
-  )
+const DEFAULT_FALLBACK_SLOTS = [
+  { label: "Heading", left: "8%", top: "14%", width: "42%", height: "16%" },
+  { label: "Media", left: "56%", top: "14%", width: "36%", height: "42%" },
+  { label: "Copy", left: "8%", top: "36%", width: "42%", height: "28%" },
+  { label: "Grid", left: "8%", top: "68%", width: "84%", height: "22%" },
+]
+
+function offsetForIndex(index) {
+  const vectors = [
+    { x: -48, y: -32 },
+    { x: 54, y: -28 },
+    { x: -58, y: 30 },
+    { x: 46, y: 38 },
+    { x: -34, y: -44 },
+    { x: 40, y: 24 },
+  ]
+  return vectors[index % vectors.length]
 }
 
-function Cursor({ label, className, fromX, fromY }) {
-  return (
-    <div
-      data-reveal-cursor
-      data-from-x={fromX}
-      data-from-y={fromY}
-      className={`absolute flex items-center text-accent ${className}`}
-    >
-      <span className="text-[10px] font-medium uppercase tracking-[0.22em]">
-        {label}
-      </span>
-    </div>
+function createDragBoxElement(slot) {
+  const box = document.createElement("div")
+  box.setAttribute("data-drag-box", "")
+  box.style.position = "absolute"
+  box.style.left = slot.left
+  box.style.top = slot.top
+  box.style.width = slot.width
+  box.style.height = slot.height
+  box.style.borderRadius = "6px"
+  box.style.border = `1px dashed ${slot.color}b3`
+  box.style.backgroundColor = `${slot.color}14`
+  box.style.backdropFilter = "blur(1px)"
+
+  const badge = document.createElement("div")
+  badge.style.position = "absolute"
+  badge.style.top = "-14px"
+  badge.style.left = "-8px"
+  badge.style.display = "flex"
+  badge.style.alignItems = "center"
+  badge.style.gap = "4px"
+  badge.style.whiteSpace = "nowrap"
+
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg")
+  svg.setAttribute("width", "13")
+  svg.setAttribute("height", "13")
+  svg.setAttribute("viewBox", "0 0 16 16")
+  svg.setAttribute("aria-hidden", "true")
+
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path")
+  path.setAttribute("fill", slot.color)
+  path.setAttribute("stroke", "#080708")
+  path.setAttribute("stroke-width", "0.9")
+  path.setAttribute(
+    "d",
+    "M1.2 1.2v11.6l3.3-3.1 2.6 4.7 2-.9-2.7-4.7 4.4-.1z",
   )
+  svg.appendChild(path)
+
+  const tag = document.createElement("span")
+  tag.textContent = slot.label
+  tag.style.borderRadius = "3px"
+  tag.style.padding = "2px 6px"
+  tag.style.fontSize = "9px"
+  tag.style.fontWeight = "600"
+  tag.style.letterSpacing = "0.14em"
+  tag.style.textTransform = "uppercase"
+  tag.style.backgroundColor = slot.color
+  tag.style.color = "#080708"
+  tag.style.boxShadow = "0 4px 12px rgba(0, 0, 0, 0.45)"
+
+  badge.appendChild(svg)
+  badge.appendChild(tag)
+  box.appendChild(badge)
+
+  return box
 }
 
 export default function Reveal({
-  index = "01",
   label = "Section",
   className = "",
-  frameClassName = "inset-3",
   contentClassName = "min-h-svh",
   children,
   onReveal,
 }) {
   const rootRef = useRef(null)
+  const overlayRef = useRef(null)
   const onRevealRef = useRef(onReveal)
 
   useLayoutEffect(() => {
@@ -67,16 +106,48 @@ export default function Reveal({
 
   useLayoutEffect(() => {
     const root = rootRef.current
-    if (!root) return
+    const overlay = overlayRef.current
+    if (!root || !overlay) return
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)")
-    const content = root.querySelector("[data-reveal-content]")
-    const xLines = root.querySelectorAll('[data-reveal-line="x"]')
-    const yLines = root.querySelectorAll('[data-reveal-line="y"]')
-    const boxes = root.querySelectorAll("[data-reveal-box]")
-    const cursors = root.querySelectorAll("[data-reveal-cursor]")
+    if (motion.matches) {
+      overlay.innerHTML = ""
+      return
+    }
 
-    if (motion.matches) return
+    const isMobile = window.innerWidth < 768
+    const maxSlots = isMobile ? 3 : 6
+    const slotNodes = Array.from(
+      root.querySelectorAll("[data-reveal-slot]"),
+    ).slice(0, maxSlots)
+
+    const rootRect = root.getBoundingClientRect()
+    const slots =
+      slotNodes.length > 0 && rootRect.width > 0 && rootRect.height > 0
+        ? slotNodes.map((node, i) => {
+            const rect = node.getBoundingClientRect()
+            return {
+              label: node.getAttribute("data-reveal-slot") || label,
+              color: CURSOR_PALETTE[i % CURSOR_PALETTE.length],
+              left: `${Math.max(0, rect.left - rootRect.left)}px`,
+              top: `${Math.max(0, rect.top - rootRect.top)}px`,
+              width: `${Math.max(48, rect.width)}px`,
+              height: `${Math.max(32, rect.height)}px`,
+            }
+          })
+        : DEFAULT_FALLBACK_SLOTS.slice(0, maxSlots).map((slot, i) => ({
+            ...slot,
+            color: CURSOR_PALETTE[i % CURSOR_PALETTE.length],
+          }))
+
+    overlay.innerHTML = ""
+    const boxes = slots.map((slot) => {
+      const el = createDragBoxElement(slot)
+      overlay.appendChild(el)
+      return el
+    })
+
+    const content = root.querySelector("[data-reveal-content]")
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
@@ -84,46 +155,58 @@ export default function Reveal({
         defaults: { ease: "power3.out" },
       })
 
-      gsap.set(xLines, { scaleX: 0 })
-      gsap.set(yLines, { scaleY: 0 })
-      gsap.set(boxes, { scale: 0, autoAlpha: 0, transformOrigin: "center" })
       gsap.set(content, { autoAlpha: 0 })
-      cursors.forEach((cursor) => {
-        gsap.set(cursor, {
-          x: Number(cursor.dataset.fromX),
-          y: Number(cursor.dataset.fromY),
+      gsap.set(overlay, { autoAlpha: 1 })
+
+      boxes.forEach((box, i) => {
+        const offset = offsetForIndex(i)
+        gsap.set(box, {
+          x: offset.x,
+          y: offset.y,
+          scale: 0.94,
           autoAlpha: 0,
         })
       })
 
-      tl.to(xLines, { scaleX: 1, duration: 0.7, stagger: 0.08, ease: "power2.inOut" })
-      tl.to(
-        yLines,
-        { scaleY: 1, duration: 0.65, stagger: 0.08, ease: "power2.inOut" },
-        "-=0.45",
-      )
+      tl.to(boxes, {
+        autoAlpha: 1,
+        duration: 0.16,
+        stagger: 0.04,
+        ease: "power2.out",
+      })
       tl.to(
         boxes,
         {
+          x: 0,
+          y: 0,
           scale: 1,
-          autoAlpha: 1,
-          duration: 0.4,
+          duration: 0.56,
           stagger: 0.05,
-          ease: "back.out(2)",
+          ease: "power3.out",
         },
-        "-=0.45",
+        "<0.04",
       )
-      cursors.forEach((cursor, i) => {
-        tl.to(
-          cursor,
-          { x: 0, y: 0, autoAlpha: 1, duration: 0.7 },
-          i === 0 ? "-=0.4" : "<0.08",
-        )
-      })
 
-      tl.addLabel("content", "-=0.12")
-      tl.to(content, { autoAlpha: 1, duration: 0.45 }, "content")
+      tl.addLabel("content", 0.62)
+      tl.to(
+        content,
+        { autoAlpha: 1, duration: 0.45, ease: "power2.out" },
+        "content",
+      )
       onRevealRef.current?.(tl)
+
+      tl.to(
+        overlay,
+        {
+          autoAlpha: 0,
+          duration: 0.34,
+          ease: "power2.out",
+          onComplete: () => {
+            overlay.innerHTML = ""
+          },
+        },
+        "content+=0.2",
+      )
 
       ScrollTrigger.create({
         trigger: root,
@@ -136,41 +219,19 @@ export default function Reveal({
     const refresh = () => ScrollTrigger.refresh()
     document.fonts?.ready.then(refresh)
 
-    return () => ctx.revert()
-  }, [])
+    return () => {
+      ctx.revert()
+      overlay.innerHTML = ""
+    }
+  }, [label])
 
   return (
-    <div
-      ref={rootRef}
-      data-reveal-root
-      className={`relative ${className}`}
-    >
+    <div ref={rootRef} data-reveal-root className={`relative ${className}`}>
       <div
-        className={`pointer-events-none absolute z-30 ${frameClassName}`}
+        ref={overlayRef}
         aria-hidden="true"
-      >
-        <Outline />
-        <Outline className="inset-2 opacity-50" />
-        {BRACKETS.map((bracket) => (
-          <span
-            key={bracket}
-            data-reveal-box
-            className={`absolute h-4 w-4 border-accent ${bracket}`}
-          />
-        ))}
-        <Cursor
-          label={index}
-          fromX={-46}
-          fromY={-28}
-          className="top-3 left-3"
-        />
-        <Cursor
-          label={label}
-          fromX={42}
-          fromY={26}
-          className="right-3 bottom-3"
-        />
-      </div>
+        className="pointer-events-none absolute inset-0 z-30 overflow-hidden"
+      />
       <div data-reveal-content className={`relative ${contentClassName}`}>
         {children}
       </div>

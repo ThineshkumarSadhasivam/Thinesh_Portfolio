@@ -4,6 +4,17 @@ import content from "../data/content"
 import Reveal from "./Reveal"
 import ProjectVisual from "./ProjectVisual"
 
+const FAN_CLASSES = [
+  "md:translate-y-3 md:-rotate-2 md:hover:z-20 md:hover:-translate-y-2 md:hover:rotate-0",
+  "md:z-10 md:-translate-y-4 md:scale-[1.04] md:border-accent/60 md:shadow-[0_28px_70px_rgba(255,42,60,0.24)] md:hover:z-20 md:hover:-translate-y-6",
+  "md:translate-y-3 md:rotate-2 md:hover:z-20 md:hover:-translate-y-2 md:hover:rotate-0",
+]
+
+function orderCenterRaised(items) {
+  if (items.length !== 3) return items
+  return [items[0], items[2], items[1]]
+}
+
 export default function Projects({
   activeFilter,
   onFilterChange,
@@ -15,13 +26,13 @@ export default function Projects({
   const onReveal = (tl) => {
     const items = scopeRef.current?.querySelectorAll("[data-stagger]")
     if (!items?.length) return
-    gsap.set(items, { autoAlpha: 0, y: 24 })
+    gsap.set(items, { autoAlpha: 0, y: 22 })
     tl.to(
       items,
       {
         autoAlpha: 1,
         y: 0,
-        duration: 0.6,
+        duration: 0.55,
         stagger: 0.07,
         ease: "power3.out",
       },
@@ -41,39 +52,29 @@ export default function Projects({
               item.tags?.includes(activeFilter),
           )
 
+  const displayItems = orderCenterRaised(filteredItems)
+
   return (
-    <section
-      id="projects"
-      className="relative scroll-mt-14 overflow-hidden py-4"
-    >
+    <section id="projects" className="relative scroll-mt-20 py-16 sm:py-24">
       <Reveal
-        index={projects.index}
         label={projects.label}
-        frameClassName="top-4 right-3 bottom-4 left-3 sm:right-4 sm:left-4"
+        contentClassName="flex min-h-[72svh] items-center"
         onReveal={onReveal}
       >
         <div
           ref={scopeRef}
-          className="mx-auto w-full max-w-6xl px-6 py-20 sm:px-14 sm:py-24"
+          className="mx-auto w-full max-w-6xl px-5 sm:px-10"
         >
-          <div className="flex flex-col gap-6 border-b border-line pb-8 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-xl">
-              <p
-                data-stagger
-                className="text-[11px] font-medium uppercase tracking-[0.22em] text-accent"
-              >
-                {projects.kicker}
-              </p>
-              <h2
-                data-stagger
-                className="mt-3 font-heading text-[clamp(2.8rem,6vw,5.25rem)] leading-[0.95] tracking-wide text-paper"
-              >
-                {projects.heading}
+          {/* Header + filter pills */}
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div data-reveal-slot="Heading" data-stagger className="max-w-xl">
+              <h2 className="font-heading text-[clamp(2.8rem,6.6vw,5.6rem)] leading-[0.95] tracking-wide text-paper">
+                <span className="block">{projects.headingLine1}</span>
+                <span className="heading-italic block">
+                  {projects.headingLine2}
+                </span>
               </h2>
-              <p
-                data-stagger
-                className="mt-4 text-sm leading-relaxed text-muted sm:text-base"
-              >
+              <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
                 {projects.lede}
               </p>
             </div>
@@ -93,10 +94,10 @@ export default function Projects({
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => onFilterChange(category)}
-                    className={`cursor-pointer border px-3 py-1.5 text-[11px] uppercase tracking-[0.18em] transition-colors ${
+                    className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] transition-all duration-200 ${
                       isActive
-                        ? "border-accent bg-accent font-medium text-ink"
-                        : "border-line text-muted hover:border-accent hover:text-paper"
+                        ? "border-accent bg-accent text-paper shadow-[0_0_16px_rgba(255,42,60,0.4)]"
+                        : "border-paper/15 bg-paper/5 text-paper/75 hover:border-accent hover:text-paper"
                     }`}
                   >
                     {category}
@@ -107,7 +108,7 @@ export default function Projects({
                 <button
                   type="button"
                   onClick={() => onFilterChange("All")}
-                  className="cursor-pointer border border-accent bg-accent/15 px-3 py-1.5 text-[11px] uppercase tracking-[0.18em] text-accent transition-colors hover:bg-accent hover:text-ink"
+                  className="cursor-pointer rounded-full border border-accent bg-accent/15 px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-accent transition-colors hover:bg-accent hover:text-paper"
                 >
                   Skill: {activeFilter} ×
                 </button>
@@ -115,118 +116,54 @@ export default function Projects({
             </div>
           </div>
 
+          {/* Single fanned row of clean preview cards — full details open on click */}
           <div
+            data-reveal-slot="Previews"
             data-stagger
-            className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+            className="mt-14 grid gap-6 md:mt-20 md:grid-cols-3 md:items-center md:gap-5 lg:gap-7"
           >
-            {filteredItems.map((project, idx) => (
-              <article
+            {displayItems.map((project, idx) => (
+              <button
                 key={project.id}
-                className="group flex flex-col border border-line bg-surface transition-colors hover:border-accent/70"
+                type="button"
+                onClick={() => onOpenProject(project)}
+                aria-label={`Open details for ${project.title}`}
+                className={`glass-card group relative w-full cursor-pointer overflow-hidden rounded-2xl text-left shadow-[0_20px_54px_rgba(0,0,0,0.62)] transition-all duration-300 hover:border-accent/65 hover:shadow-[0_28px_72px_rgba(255,42,60,0.24)] motion-reduce:transform-none motion-reduce:transition-none ${
+                  displayItems.length === 3 ? FAN_CLASSES[idx] ?? "" : ""
+                }`}
               >
-                <button
-                  type="button"
-                  onClick={() => onOpenProject(project)}
-                  className="block cursor-pointer text-left"
-                  aria-label={`Open details for ${project.title}`}
-                >
-                  <ProjectVisual
-                    pattern={project.pattern}
-                    label={project.accentLabel}
-                  />
-                </button>
-
-                <div className="flex flex-1 flex-col p-5">
-                  <div className="flex items-center justify-between gap-3 text-[10px] uppercase tracking-[0.22em] text-muted">
-                    <span>
-                      {String(idx + 1).padStart(2, "0")} · {project.category}
-                    </span>
-                    <span className="tabular-nums text-accent">
-                      {project.year}
-                    </span>
-                  </div>
-
-                  <h3 className="mt-3 font-heading text-2xl tracking-wide text-paper transition-colors group-hover:text-accent">
-                    <button
-                      type="button"
-                      onClick={() => onOpenProject(project)}
-                      className="cursor-pointer text-left"
-                    >
+                <ProjectVisual
+                  src={project.image}
+                  alt={`${project.title} preview`}
+                  pattern={project.pattern}
+                  label={project.accentLabel}
+                />
+                <div className="flex items-center justify-between gap-3 px-5 py-4">
+                  <div className="min-w-0">
+                    <p className="truncate font-heading text-2xl tracking-wide text-paper transition-colors group-hover:text-accent">
                       {project.title}
-                    </button>
-                  </h3>
-
-                  <p className="mt-1 text-xs text-muted">{project.role}</p>
-                  <p className="mt-3 flex-1 text-sm leading-relaxed text-paper/85">
-                    {project.summary}
-                  </p>
-
-                  <div className="mt-4 flex flex-wrap gap-1.5">
-                    {project.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="border border-line px-2 py-0.5 text-[10px] uppercase tracking-[0.16em] text-muted"
-                      >
-                        {tag}
-                      </span>
-                    ))}
+                    </p>
+                    <p className="truncate text-[11px] text-muted">
+                      {project.category} · {project.year}
+                    </p>
                   </div>
-
-                  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-[11px] uppercase tracking-[0.18em]">
-                    <button
-                      type="button"
-                      onClick={() => onOpenProject(project)}
-                      className="cursor-pointer font-medium text-accent transition-colors hover:text-paper"
-                    >
-                      Details
-                    </button>
-                    <div className="flex items-center gap-3 text-muted">
-                      {project.liveUrl && (
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="transition-colors hover:text-accent"
-                        >
-                          Live
-                        </a>
-                      )}
-                      {project.repoUrl && (
-                        <a
-                          href={project.repoUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="transition-colors hover:text-accent"
-                        >
-                          Code
-                        </a>
-                      )}
-                      {project.projectUrl && (
-                        <a
-                          href={project.projectUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="transition-colors hover:text-accent"
-                        >
-                          Open Link
-                        </a>
-                      )}
-                    </div>
-                  </div>
+                  <span className="shrink-0 rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-accent">
+                    {project.highlight?.value}
+                  </span>
                 </div>
-              </article>
+              </button>
             ))}
           </div>
 
           {filteredItems.length === 0 && (
-            <div className="mt-10 border border-dashed border-line p-10 text-center">
+            <div className="glass-card mt-10 rounded-2xl p-10 text-center">
               <p className="text-sm text-muted">
                 No projects match &ldquo;{activeFilter}&rdquo; yet.
               </p>
               <button
                 type="button"
                 onClick={() => onFilterChange("All")}
-                className="mt-4 cursor-pointer border border-accent px-4 py-2 text-[11px] uppercase tracking-[0.18em] text-accent transition-colors hover:bg-accent hover:text-ink"
+                className="mt-4 cursor-pointer rounded-full bg-accent px-5 py-2 text-[11px] font-medium uppercase tracking-[0.16em] text-paper transition-colors hover:bg-accent-dim"
               >
                 Show all projects
               </button>

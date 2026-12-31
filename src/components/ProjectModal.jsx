@@ -29,7 +29,14 @@ export default function ProjectModal({ project, onClose, onSelectProject }) {
     >
       {project && (
         <div className="space-y-6">
-          <ProjectVisual pattern={project.pattern} label={project.accentLabel} />
+          <div className="overflow-hidden rounded-xl border border-paper/12">
+            <ProjectVisual
+              src={project.image}
+              alt={`${project.title} preview`}
+              pattern={project.pattern}
+              label={project.accentLabel}
+            />
+          </div>
 
           <div className="grid grid-cols-2 gap-4 border-y border-line py-4 text-xs sm:grid-cols-3">
             <div>

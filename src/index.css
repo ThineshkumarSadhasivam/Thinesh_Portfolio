@@ -3,12 +3,15 @@
 @theme {
   --font-heading: "Anton", "Arial Narrow", sans-serif;
   --font-body: "Figtree", sans-serif;
-  --color-ink: #0c0c0b;
-  --color-surface: #141311;
-  --color-paper: #f3efe6;
-  --color-muted: #9a9488;
-  --color-accent: #ffb000;
-  --color-line: #2c2a26;
+  --font-script: "Dancing Script", cursive;
+  --color-ink: #080708;
+  --color-surface: #120b0d;
+  --color-wine: #3b0813;
+  --color-paper: #f5f0eb;
+  --color-muted: #9e9396;
+  --color-accent: #ff2a3c;
+  --color-accent-dim: #9e1422;
+  --color-line: #2e1a1f;
 }
 
 html {
@@ -22,7 +25,12 @@ html {
 body {
   margin: 0;
   min-height: 100svh;
-  background: var(--color-ink);
+  background-color: var(--color-ink);
+  background-image:
+    radial-gradient(ellipse 75% 48% at 50% 0%, rgba(110, 14, 34, 0.34), transparent 72%),
+    radial-gradient(ellipse 55% 45% at 88% 36%, rgba(88, 10, 26, 0.2), transparent 70%),
+    radial-gradient(ellipse 58% 44% at 12% 72%, rgba(92, 12, 28, 0.2), transparent 70%);
+  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -36,9 +44,27 @@ body,
   overflow-x: clip;
 }
 
+.glass-card {
+  background: rgba(18, 10, 13, 0.58);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 42, 60, 0.14);
+}
+
+.heading-italic {
+  display: inline-block;
+  color: var(--color-accent);
+  font-style: italic;
+  transform: skewX(-6deg);
+}
+
+.font-script {
+  font-family: var(--font-script);
+}
+
 ::selection {
   background: var(--color-accent);
-  color: var(--color-ink);
+  color: var(--color-paper);
 }
 
 :focus-visible {

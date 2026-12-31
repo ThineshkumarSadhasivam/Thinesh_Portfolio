@@ -1,7 +1,47 @@
-import { useRef } from "react"
+import { useRef, useState } from "react"
 import gsap from "gsap"
 import content from "../data/content"
 import Reveal from "./Reveal"
+
+function CertificateThumbnail({ item }) {
+  const [imageFailed, setImageFailed] = useState(false)
+
+  if (item.image && !imageFailed) {
+    return (
+      <img
+        src={item.image}
+        alt={`${item.title} certificate`}
+        onError={() => setImageFailed(true)}
+        className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none"
+        draggable="false"
+      />
+    )
+  }
+
+  return (
+    <div className="relative flex h-full w-full flex-col justify-between bg-gradient-to-br from-wine/65 via-surface to-ink p-5 text-left">
+      <div
+        className="pointer-events-none absolute inset-2.5 rounded-lg border border-accent/25"
+        aria-hidden="true"
+      />
+      <div className="relative flex items-center justify-between gap-2 text-[9px] font-semibold uppercase tracking-[0.2em] text-accent">
+        <span>{item.date || item.year}</span>
+        <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+      </div>
+      <div className="relative">
+        <p className="font-heading text-xl leading-tight tracking-wide text-paper sm:text-2xl">
+          {item.issuer}
+        </p>
+        <p className="mt-1 text-[11px] font-medium text-paper/80">
+          {item.badge}
+        </p>
+      </div>
+      <p className="relative text-[9px] uppercase tracking-[0.22em] text-muted">
+        {content.name}
+      </p>
+    </div>
+  )
+}
 
 export default function Certificates({ onOpenCertificate }) {
   const scopeRef = useRef(null)
@@ -10,13 +50,13 @@ export default function Certificates({ onOpenCertificate }) {
   const onReveal = (tl) => {
     const items = scopeRef.current?.querySelectorAll("[data-stagger]")
     if (!items?.length) return
-    gsap.set(items, { autoAlpha: 0, y: 18 })
+    gsap.set(items, { autoAlpha: 0, y: 20 })
     tl.to(
       items,
       {
         autoAlpha: 1,
         y: 0,
-        duration: 0.55,
+        duration: 0.52,
         stagger: 0.06,
         ease: "power3.out",
       },
@@ -27,92 +67,63 @@ export default function Certificates({ onOpenCertificate }) {
   return (
     <section
       id="certificates"
-      className="relative scroll-mt-14 overflow-hidden py-4"
+      className="relative scroll-mt-20 py-16 sm:py-24"
     >
       <Reveal
-        index={certificates.index}
         label={certificates.label}
-        frameClassName="top-4 right-3 bottom-4 left-3 sm:right-4 sm:left-4"
         contentClassName="flex min-h-[75svh] items-center"
         onReveal={onReveal}
       >
         <div
           ref={scopeRef}
-          className="mx-auto w-full max-w-6xl px-8 py-20 sm:px-14 sm:py-24"
+          className="mx-auto w-full max-w-6xl px-5 sm:px-10"
         >
-          <div className="max-w-xl border-b border-line pb-8">
-            <p
-              data-stagger
-              className="text-[11px] font-medium uppercase tracking-[0.22em] text-accent"
-            >
-              {certificates.kicker}
-            </p>
-            <h2
-              data-stagger
-              className="mt-3 font-heading text-[clamp(2.8rem,6vw,5.25rem)] leading-[0.95] tracking-wide text-paper"
-            >
-              {certificates.heading}
+          {/* Two-line Anton heading */}
+          <div data-reveal-slot="Heading" data-stagger className="max-w-xl">
+            <h2 className="font-heading text-[clamp(2.8rem,6.6vw,5.6rem)] leading-[0.95] tracking-wide text-paper">
+              <span className="block">{certificates.headingLine1}</span>
+              <span className="heading-italic block">
+                {certificates.headingLine2}
+              </span>
             </h2>
-            <p
-              data-stagger
-              className="mt-4 text-sm leading-relaxed text-muted sm:text-base"
-            >
+            <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
               {certificates.lede}
             </p>
           </div>
 
-          <ul className="mt-6 divide-y divide-line border-b border-line">
-            {certificates.items.map((item, idx) => (
-              <li
+          {/* Thumbnail grid */}
+          <div
+            data-reveal-slot="Thumbnails"
+            data-stagger
+            className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+          >
+            {certificates.items.map((item) => (
+              <button
                 key={item.id}
-                data-stagger
-                className="group grid gap-4 py-6 transition-colors hover:bg-surface/60 sm:grid-cols-[96px_1fr_auto] sm:items-center sm:px-4"
+                type="button"
+                onClick={() => onOpenCertificate(item)}
+                className="glass-card group flex cursor-pointer flex-col overflow-hidden rounded-2xl text-left transition-all duration-300 hover:border-accent/55 hover:shadow-[0_20px_50px_rgba(255,42,60,0.16)]"
               >
-                <div className="flex items-center gap-3 sm:block">
-                  <span className="font-heading text-2xl leading-none text-accent tabular-nums">
-                    {item.date || item.year}
-                  </span>
-                  <span className="text-[10px] uppercase tracking-[0.2em] text-muted sm:mt-1 sm:block">
-                    #{String(idx + 1).padStart(2, "0")}
-                  </span>
+                <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-paper/10">
+                  <CertificateThumbnail item={item} />
                 </div>
-
-                <div className="min-w-0">
-                  <h3 className="text-lg font-medium text-paper transition-colors group-hover:text-accent sm:text-xl">
-                    <button
-                      type="button"
-                      onClick={() => onOpenCertificate(item)}
-                      className="cursor-pointer text-left"
-                    >
-                      {item.title}
-                    </button>
-                  </h3>
-                  <p className="mt-1 text-sm text-muted">
-                    {item.issuer}
+                <div className="flex flex-1 flex-col p-5">
+                  <div className="flex items-center justify-between gap-2 text-[10px] font-medium uppercase tracking-[0.2em] text-muted">
+                    <span className="truncate">{item.date || item.year}</span>
                     {item.badge && (
-                      <>
-                        <span className="mx-2 text-line">·</span>
-                        <span className="text-accent">{item.badge}</span>
-                      </>
+                      <span className="shrink-0 text-accent">{item.badge}</span>
                     )}
-                  </p>
-                  <p className="mt-2 max-w-2xl text-sm leading-relaxed text-paper/80">
+                  </div>
+                  <h3 className="mt-2 font-heading text-xl leading-snug tracking-wide text-paper transition-colors group-hover:text-accent">
+                    {item.title}
+                  </h3>
+                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted">
                     {item.summary}
                   </p>
                 </div>
-
-                <div className="flex flex-wrap items-center gap-3 text-[11px] uppercase tracking-[0.18em] sm:flex-col sm:items-end">
-                  <button
-                    type="button"
-                    onClick={() => onOpenCertificate(item)}
-                    className="cursor-pointer border border-line px-3.5 py-2 text-paper/90 transition-colors hover:border-accent hover:text-accent"
-                  >
-                    View Card
-                  </button>
-                </div>
-              </li>
+              </button>
             ))}
-          </ul>
+          </div>
         </div>
       </Reveal>
     </section>
