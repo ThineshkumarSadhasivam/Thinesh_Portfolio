@@ -59,8 +59,6 @@ const content = {
     index: "01",
     label: "Hero",
     word: "PORTFOLIO",
-    kicker: "Career Objective",
-    lede: "Third-year CSE student building full-stack apps with React.js, Node.js, Python, and SQL.",
     primaryCta: { label: "View Projects", href: "#projects" },
     secondaryCta: { label: "Get in Touch", href: "#contact" },
   },
@@ -68,7 +66,7 @@ const content = {
     index: "02",
     label: "About",
     heading: "About",
-    kicker: "Career Objective & Education",
+    kicker: "Profile & Education",
     headline: "Full-stack builder focused on practical web apps and AI/ML.",
     paragraphs: [
       "Third-year Computer Science Engineering student with hands-on experience developing full-stack applications using React.js, Node.js, Python and SQL. Experienced in building REST APIs, integrating databases and developing practical web-based solutions through academic and hackathon projects.",
