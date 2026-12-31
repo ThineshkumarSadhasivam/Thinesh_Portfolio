@@ -3,7 +3,7 @@ import Modal from "./Modal"
 import ProjectVisual from "./ProjectVisual"
 
 export default function ProjectModal({ project, onClose, onSelectProject }) {
-  const realProjects = content.projects.items.filter((item) => !item.isPlaceholder)
+  const realProjects = content.projects.items
   const currentIndex = project
     ? realProjects.findIndex((item) => item.id === project.id)
     : -1
@@ -152,9 +152,20 @@ export default function ProjectModal({ project, onClose, onSelectProject }) {
                 View Repository
               </a>
             )}
-            <span className="text-[10px] normal-case tracking-normal text-muted">
-              Update exact repo / demo URL in <code>src/data/content.js</code>
-            </span>
+            {project.projectUrl && (
+              <a
+                href={project.projectUrl}
+                target="_blank"
+                rel="noreferrer"
+                className={`inline-flex items-center gap-2 border px-4 py-2 transition-colors ${
+                  project.liveUrl || project.repoUrl
+                    ? "border-line text-paper/90 hover:border-accent hover:text-accent"
+                    : "border-accent bg-accent font-medium text-ink hover:bg-transparent hover:text-accent"
+                }`}
+              >
+                Open Project Link
+              </a>
+            )}
           </div>
 
           {prevProject && nextProject && realProjects.length > 1 && (

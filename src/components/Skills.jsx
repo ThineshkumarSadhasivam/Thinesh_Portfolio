@@ -28,8 +28,7 @@ export default function Skills({ onJumpToSkill }) {
   const getProjectCount = (skillName) =>
     projects.items.filter(
       (project) =>
-        !project.isPlaceholder &&
-        (project.skills?.includes(skillName) || project.tags?.includes(skillName)),
+        project.skills?.includes(skillName) || project.tags?.includes(skillName),
     ).length
 
   return (

@@ -92,9 +92,6 @@ export default function ProjectVisual({ pattern = "grid", label = "PLATE" }) {
       <div className="pointer-events-none absolute top-3 left-3 border border-line bg-ink/85 px-2 py-1 text-[9px] uppercase tracking-[0.22em] text-muted">
         {label}
       </div>
-      <div className="pointer-events-none absolute right-3 bottom-3 text-[9px] uppercase tracking-[0.22em] text-accent/80">
-        Mockup Plate
-      </div>
     </div>
   )
 }

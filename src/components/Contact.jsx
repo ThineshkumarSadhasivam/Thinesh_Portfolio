@@ -8,15 +8,51 @@ const INITIAL_FORM = {
   email: "",
   topic: content.contact.topics[0],
   message: "",
+  botcheck: "",
+}
+
+function getFormConfig(recipientEmail) {
+  const web3FormsKey = (
+    import.meta.env.VITE_WEB3FORMS_KEY ||
+    content.contact.web3FormsKey ||
+    ""
+  ).trim()
+  const formEndpoint = (
+    import.meta.env.VITE_FORMSPREE_ENDPOINT ||
+    content.contact.formEndpoint ||
+    ""
+  ).trim()
+
+  if (web3FormsKey) {
+    return { provider: "web3forms", key: web3FormsKey }
+  }
+  if (formEndpoint) {
+    return { provider: "formspree", endpoint: formEndpoint }
+  }
+  return {
+    provider: "formsubmit",
+    endpoint: `https://formsubmit.co/ajax/${encodeURIComponent(recipientEmail)}`,
+  }
 }
 
 export default function Contact() {
   const scopeRef = useRef(null)
-  const { contact, email, phone, phoneHref, socials, availability, location, timezone } =
-    content
+  const {
+    contact,
+    email,
+    phone,
+    phoneHref,
+    resumeUrl,
+    socials,
+    availability,
+    location,
+    timezone,
+  } = content
   const [form, setForm] = useState(INITIAL_FORM)
-  const [error, setError] = useState("")
-  const [submitted, setSubmitted] = useState(null)
+  const [status, setStatus] = useState("idle") // "idle" | "sending" | "success" | "error"
+  const [errorMessage, setErrorMessage] = useState("")
+  const [submittedName, setSubmittedName] = useState("")
+  const [submittedTopic, setSubmittedTopic] = useState("")
   const [copiedEmail, setCopiedEmail] = useState(false)
   const [copiedPhone, setCopiedPhone] = useState(false)
 
@@ -60,26 +96,132 @@ export default function Contact() {
   const handleChange = (event) => {
     const { name, value } = event.target
     setForm((prev) => ({ ...prev, [name]: value }))
-    if (error) setError("")
+    if (status === "error") {
+      setStatus("idle")
+      setErrorMessage("")
+    }
   }
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
+
+    // Silently ignore obvious bot submissions
+    if (form.botcheck) return
+
     if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
-      setError("Please fill in your name, email, and a short message.")
+      setStatus("error")
+      setErrorMessage("Please fill in your name, email, and a short message.")
       return
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      setError("Please enter a valid email address.")
+      setStatus("error")
+      setErrorMessage("Please enter a valid email address.")
       return
     }
-    setSubmitted({ ...form, timestamp: new Date().toLocaleTimeString() })
-    setForm(INITIAL_FORM)
+
+    const config = getFormConfig(email)
+
+    setStatus("sending")
+    setErrorMessage("")
+
+    try {
+      let response
+      if (config.provider === "web3forms") {
+        const body = new URLSearchParams({
+          access_key: config.key,
+          name: form.name.trim(),
+          email: form.email.trim(),
+          subject: `[${form.topic}] Portfolio message from ${form.name.trim()}`,
+          message: form.message.trim(),
+          from_name: "Portfolio Contact Form",
+        })
+        response = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: {
+            Accept: "application/json",
+          },
+          body,
+        })
+        const data = await response.json().catch(() => ({}))
+        if (!response.ok || !data.success) {
+          throw new Error(
+            data.message || "Unable to send your message right now.",
+          )
+        }
+      } else if (config.provider === "formspree") {
+        response = await fetch(config.endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            name: form.name.trim(),
+            email: form.email.trim(),
+            topic: form.topic,
+            message: form.message.trim(),
+            _subject: `[${form.topic}] Portfolio message from ${form.name.trim()}`,
+          }),
+        })
+        if (!response.ok) {
+          const data = await response.json().catch(() => ({}))
+          throw new Error(
+            data?.errors?.[0]?.message ||
+              "Unable to send your message right now.",
+          )
+        }
+      } else {
+        const body = new URLSearchParams({
+          name: form.name.trim(),
+          email: form.email.trim(),
+          topic: form.topic,
+          message: form.message.trim(),
+          _subject: `[${form.topic}] Portfolio message from ${form.name.trim()}`,
+          _template: "table",
+          _captcha: "false",
+        })
+        response = await fetch(config.endpoint, {
+          method: "POST",
+          headers: {
+            Accept: "application/json",
+          },
+          body,
+        })
+        const data = await response.json().catch(() => ({}))
+        const isSuccess =
+          response.ok && (data.success === true || data.success === "true")
+        if (!isSuccess) {
+          throw new Error(
+            data.message || "Unable to deliver your message right now.",
+          )
+        }
+      }
+
+      setSubmittedName(form.name.trim())
+      setSubmittedTopic(form.topic)
+      setForm(INITIAL_FORM)
+      setStatus("success")
+    } catch (err) {
+      setStatus("error")
+      if (err instanceof TypeError) {
+        setErrorMessage(
+          "Could not reach the mail service (a network issue, firewall, or browser extension may be blocking it). Please try again or use your email app below.",
+        )
+      } else {
+        setErrorMessage(
+          err instanceof Error
+            ? `${err.message.replace(/\.?$/, ".")} You can also reach me directly via email.`
+            : "Network error while sending. Please try again or email me directly.",
+        )
+      }
+    }
   }
 
   const mailtoHref = `mailto:${email}?subject=${encodeURIComponent(
     `[${form.topic}] Message from ${form.name || "Portfolio"}`,
   )}&body=${encodeURIComponent(form.message)}`
+
+  const isSending = status === "sending"
 
   return (
     <section
@@ -95,7 +237,7 @@ export default function Contact() {
       >
         <div
           ref={scopeRef}
-          className="mx-auto w-full max-w-6xl px-8 py-20 sm:px-14 sm:py-24"
+          className="mx-auto w-full max-w-6xl px-6 py-20 sm:px-14 sm:py-24"
         >
           <div className="grid gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
             <div>
@@ -120,7 +262,7 @@ export default function Contact() {
 
               <div
                 data-stagger
-                className="mt-8 border border-line bg-surface p-6"
+                className="mt-8 border border-line bg-surface p-5 sm:p-6"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3 text-[10px] uppercase tracking-[0.22em] text-muted">
                   <span className="flex items-center gap-2">
@@ -132,7 +274,7 @@ export default function Contact() {
                   </span>
                   <span>{timezone}</span>
                 </div>
-                <p className="mt-4 text-base font-semibold text-paper break-all sm:text-lg">
+                <p className="mt-4 text-[13px] font-semibold text-paper sm:text-lg">
                   {email}
                 </p>
                 <p className="mt-1 text-sm text-muted">
@@ -148,20 +290,22 @@ export default function Contact() {
                     onClick={handleCopyEmail}
                     className="cursor-pointer border border-accent bg-accent px-3.5 py-2 font-medium text-ink transition-colors hover:bg-transparent hover:text-accent"
                   >
-                    {copiedEmail ? "Email Copied ✓" : "Copy Email"}
+                    {copiedEmail ? "Email Copied" : "Copy Email"}
                   </button>
                   <button
                     type="button"
                     onClick={handleCopyPhone}
                     className="cursor-pointer border border-line px-3.5 py-2 text-paper/90 transition-colors hover:border-accent hover:text-accent"
                   >
-                    {copiedPhone ? "Phone Copied ✓" : "Copy Phone"}
+                    {copiedPhone ? "Phone Copied" : "Copy Phone"}
                   </button>
                   <a
-                    href={`mailto:${email}`}
+                    href={resumeUrl}
+                    target="_blank"
+                    rel="noreferrer"
                     className="border border-line px-3.5 py-2 text-paper/90 transition-colors hover:border-accent hover:text-accent"
                   >
-                    Mail App
+                    Resume PDF
                   </a>
                 </div>
               </div>
@@ -195,45 +339,62 @@ export default function Contact() {
               </div>
             </div>
 
-            <div data-stagger className="border border-line bg-surface p-6 sm:p-8">
-              <div className="flex items-center justify-between border-b border-line pb-4">
+            <div data-stagger className="border border-line bg-surface p-5 sm:p-8">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line pb-4">
                 <h3 className="font-heading text-2xl tracking-wide text-paper">
-                  Send a Note
+                  Send a Message
                 </h3>
-                <span className="text-[10px] uppercase tracking-[0.2em] text-accent">
-                  Preview Form
+                <span className="shrink-0 text-[10px] uppercase tracking-[0.2em] text-muted">
+                  Direct Form
                 </span>
               </div>
 
-              {submitted ? (
-                <div className="mt-6 space-y-4">
+              {status === "success" ? (
+                <div className="mt-6 space-y-4" aria-live="polite">
                   <div className="border border-accent/60 bg-ink p-5">
-                    <p className="text-[10px] uppercase tracking-[0.22em] text-accent">
-                      Message Preview Saved · {submitted.timestamp}
+                    <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-accent">
+                      Message Sent
                     </p>
                     <p className="mt-2 text-base font-medium text-paper">
-                      Thanks, {submitted.name}.
+                      Thanks, {submittedName}.
                     </p>
                     <p className="mt-1 text-sm leading-relaxed text-muted">
-                      Your message about{" "}
-                      <span className="text-paper">{submitted.topic}</span> was
-                      captured locally. Connect this form to Formspree or your
-                      own API to receive submissions directly.
+                      Your message regarding{" "}
+                      <span className="text-paper">{submittedTopic}</span> has
+                      been delivered. I will reply as soon as I can.
                     </p>
-                    <blockquote className="mt-4 border-l-2 border-accent pl-3 text-sm text-paper/85">
-                      {submitted.message}
-                    </blockquote>
                   </div>
                   <button
                     type="button"
-                    onClick={() => setSubmitted(null)}
+                    onClick={() => setStatus("idle")}
                     className="cursor-pointer border border-line px-4 py-2 text-[11px] uppercase tracking-[0.18em] text-paper/90 transition-colors hover:border-accent hover:text-accent"
                   >
-                    Send Another Note
+                    Send Another Message
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
+                <form
+                  onSubmit={handleSubmit}
+                  noValidate
+                  aria-busy={isSending}
+                  className="mt-6 space-y-5"
+                >
+                  <input
+                    type="checkbox"
+                    name="botcheck"
+                    checked={Boolean(form.botcheck)}
+                    onChange={(event) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        botcheck: event.target.checked ? "1" : "",
+                      }))
+                    }
+                    className="hidden"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                  />
+
                   <div className="grid gap-5 sm:grid-cols-2">
                     <label className="block">
                       <span className="text-[10px] font-medium uppercase tracking-[0.22em] text-muted">
@@ -242,10 +403,12 @@ export default function Contact() {
                       <input
                         type="text"
                         name="name"
+                        required
+                        disabled={isSending}
                         value={form.name}
                         onChange={handleChange}
                         placeholder="Recruiter or collaborator"
-                        className="mt-2 w-full border border-line bg-ink px-3.5 py-2.5 text-sm text-paper placeholder:text-muted/50 focus:border-accent focus:outline-none"
+                        className="mt-2 w-full border border-line bg-ink px-3.5 py-2.5 text-sm text-paper placeholder:text-muted/50 focus:border-accent focus:outline-none disabled:opacity-60"
                       />
                     </label>
                     <label className="block">
@@ -255,10 +418,12 @@ export default function Contact() {
                       <input
                         type="email"
                         name="email"
+                        required
+                        disabled={isSending}
                         value={form.email}
                         onChange={handleChange}
                         placeholder="you@company.com"
-                        className="mt-2 w-full border border-line bg-ink px-3.5 py-2.5 text-sm text-paper placeholder:text-muted/50 focus:border-accent focus:outline-none"
+                        className="mt-2 w-full border border-line bg-ink px-3.5 py-2.5 text-sm text-paper placeholder:text-muted/50 focus:border-accent focus:outline-none disabled:opacity-60"
                       />
                     </label>
                   </div>
@@ -274,10 +439,11 @@ export default function Contact() {
                           <button
                             key={topic}
                             type="button"
+                            disabled={isSending}
                             onClick={() =>
                               setForm((prev) => ({ ...prev, topic }))
                             }
-                            className={`cursor-pointer border px-3 py-1.5 text-[10px] uppercase tracking-[0.16em] transition-colors ${
+                            className={`cursor-pointer border px-3 py-1.5 text-[10px] uppercase tracking-[0.16em] transition-colors disabled:opacity-60 ${
                               isSelected
                                 ? "border-accent bg-accent font-medium text-ink"
                                 : "border-line bg-ink text-muted hover:border-accent hover:text-paper"
@@ -297,28 +463,32 @@ export default function Contact() {
                     <textarea
                       name="message"
                       rows={4}
+                      required
+                      disabled={isSending}
                       value={form.message}
                       onChange={handleChange}
                       placeholder="Share details about the internship, project, or collaboration..."
-                      className="mt-2 w-full resize-y border border-line bg-ink px-3.5 py-2.5 text-sm text-paper placeholder:text-muted/50 focus:border-accent focus:outline-none"
+                      className="mt-2 w-full resize-y border border-line bg-ink px-3.5 py-2.5 text-sm text-paper placeholder:text-muted/50 focus:border-accent focus:outline-none disabled:opacity-60"
                     />
                   </label>
 
-                  {error && (
+                  {status === "error" && errorMessage && (
                     <p
                       role="alert"
-                      className="border border-accent/60 bg-accent/10 px-3.5 py-2 text-xs text-accent"
+                      aria-live="assertive"
+                      className="border border-accent/60 bg-accent/10 px-3.5 py-2.5 text-xs leading-relaxed text-accent"
                     >
-                      {error}
+                      {errorMessage}
                     </p>
                   )}
 
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                     <button
                       type="submit"
-                      className="cursor-pointer border border-accent bg-accent px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.18em] text-ink transition-colors hover:bg-transparent hover:text-accent"
+                      disabled={isSending}
+                      className="cursor-pointer border border-accent bg-accent px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.18em] text-ink transition-colors hover:bg-transparent hover:text-accent disabled:cursor-wait disabled:opacity-70"
                     >
-                      Send Message
+                      {isSending ? "Sending..." : "Send Message"}
                     </button>
                     <a
                       href={mailtoHref}

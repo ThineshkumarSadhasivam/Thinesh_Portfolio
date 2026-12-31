@@ -1,4 +1,4 @@
-import { useRef } from "react"
+import { useRef, useState } from "react"
 import gsap from "gsap"
 import content from "../data/content"
 import Reveal from "./Reveal"
@@ -6,6 +6,7 @@ import Reveal from "./Reveal"
 export default function Hero() {
   const portraitRef = useRef(null)
   const metaRef = useRef(null)
+  const [portraitFailed, setPortraitFailed] = useState(false)
   const { hero, name, role, availability, location, portrait } = content
 
   const onReveal = (tl) => {
@@ -74,13 +75,16 @@ export default function Hero() {
         </p>
 
         <div className="pointer-events-none absolute inset-x-0 top-20 bottom-44 z-10 flex items-end justify-center sm:bottom-32">
-          <img
-            ref={portraitRef}
-            src={portrait.src}
-            alt={portrait.alt}
-            className="h-full w-auto max-w-[min(88vw,500px)] object-contain object-bottom select-none"
-            draggable="false"
-          />
+          {!portraitFailed && (
+            <img
+              ref={portraitRef}
+              src={portrait.src}
+              alt={portrait.alt}
+              onError={() => setPortraitFailed(true)}
+              className="h-full w-auto max-w-[min(88vw,500px)] object-contain object-bottom select-none"
+              draggable="false"
+            />
+          )}
         </div>
 
         <div ref={metaRef} className="pointer-events-none absolute inset-0 z-20">

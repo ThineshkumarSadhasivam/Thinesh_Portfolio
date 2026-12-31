@@ -90,6 +90,8 @@ export default function About() {
                   <a
                     key={link.label}
                     href={link.href}
+                    target={link.external ? "_blank" : undefined}
+                    rel={link.external ? "noreferrer" : undefined}
                     className={`inline-flex items-center gap-2 transition-colors ${
                       idx === 0
                         ? "border border-accent bg-accent px-4 py-2.5 font-medium text-ink hover:bg-transparent hover:text-accent"

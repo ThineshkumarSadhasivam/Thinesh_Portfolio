@@ -1,7 +1,6 @@
 /**
- * Single source of truth for all portfolio copy, links, and project slots.
- * Populated from Thineshkumar S's resume.
- * Double-check any URLs marked "// Verify link" (GitHub, LeetCode, and project repos).
+ * Single source of truth for all portfolio copy, assets, and links.
+ * Place your real files at public/portrait.png and public/resume.pdf.
  */
 const content = {
   name: "Thineshkumar S",
@@ -14,10 +13,10 @@ const content = {
   phone: "6382873502",
   phoneHref: "tel:+916382873502",
   availability: "Seeking Full Stack Internships",
-  resumeUrl: "#contact", // Replace with "/resume.pdf" once you place your PDF in public/
+  resumeUrl: "/resume.pdf",
   portrait: {
-    src: "/portrait.svg",
-    alt: "Stylized cut-out placeholder. Replace public/portrait.svg with a transparent PNG of yourself.",
+    src: "/portrait.png",
+    alt: "Portrait of Thineshkumar S",
   },
   socials: [
     {
@@ -32,18 +31,18 @@ const content = {
     },
     {
       label: "LinkedIn",
-      handle: "linkedin.com/in/thineshkumar-s",
-      href: "https://www.linkedin.com/in/thineshkumar-s",
+      handle: "linkedin.com/in/thineshkumar-s-1226b6326",
+      href: "https://www.linkedin.com/in/thineshkumar-s-1226b6326/",
     },
     {
       label: "GitHub",
-      handle: "github.com/Thineshkumar S",
-      href: "https://github.com/ThineshkumarS", // Verify exact GitHub username
+      handle: "github.com/ThineshkumarSadhasivam",
+      href: "https://github.com/ThineshkumarSadhasivam",
     },
     {
       label: "LeetCode",
-      handle: "leetcode.com/Thineshkumar S",
-      href: "https://leetcode.com/u/ThineshkumarS", // Verify exact LeetCode username
+      handle: "leetcode.com/u/thineshkumars",
+      href: "https://leetcode.com/u/thineshkumars/",
     },
   ],
   nav: [
@@ -76,7 +75,7 @@ const content = {
       { value: "8.42", label: "B.E. CSE CGPA (till now)" },
       { value: "93.83%", label: "Higher Secondary Score" },
       { value: "05", label: "Hackathon Achievements" },
-      { value: "03+", label: "Shipped Projects (6 slots)" },
+      { value: "03", label: "Featured Projects" },
     ],
     education: [
       {
@@ -101,6 +100,7 @@ const content = {
       "Executive Member of Gender Equality Club and Pasumaivanam Club (2026–2027).",
     links: [
       { label: "See Projects", href: "#projects" },
+      { label: "Download Resume", href: "/resume.pdf", external: true },
       { label: "View Achievements", href: "#certificates" },
       { label: "Contact Me", href: "#contact" },
     ],
@@ -109,8 +109,8 @@ const content = {
     index: "03",
     label: "Projects",
     heading: "Projects",
-    kicker: "Built & Reserved · 6 Slots",
-    lede: "Three featured projects from my resume alongside three reserved slots for upcoming builds. Replace any repo link or fill slots 04–06 directly in src/data/content.js.",
+    kicker: "Selected Work",
+    lede: "Full-stack, AI/ML, and hackathon projects built from idea to working product.",
     categories: ["All", "Full-Stack", "AI/ML", "Mobile & IoT"],
     items: [
       {
@@ -127,8 +127,9 @@ const content = {
         skills: ["Flutter", "JavaScript", "REST APIs", "SDLC"],
         accentLabel: "FAIR GRAIN / 01",
         pattern: "grid",
-        liveUrl: "", // Verify link: paste your Fair-Grain demo or site URL
-        repoUrl: "https://github.com/ThineshkumarS/Fair-Grain", // Verify link from resume PDF
+        liveUrl: "",
+        repoUrl: "",
+        projectUrl: "https://rb.gy/c03jsu",
         caseStudy: {
           overview:
             "Developed a digital marketplace platform that connects millet farmers directly with consumers so farmers can sell produce without middlemen.",
@@ -168,8 +169,9 @@ const content = {
         ],
         accentLabel: "AGROGUIDE / 02",
         pattern: "waves",
-        liveUrl: "", // Verify link: paste your Agro-Guide demo URL
-        repoUrl: "https://github.com/ThineshkumarS/Agro-Guide", // Verify link from resume PDF
+        liveUrl: "",
+        repoUrl: "",
+        projectUrl: "https://tinyurl.com/vvjcv639",
         caseStudy: {
           overview:
             "Developed a machine learning-based crop recommendation model powered by soil and environmental parameters, paired with a Flask backend and Flutter app.",
@@ -210,8 +212,8 @@ const content = {
         ],
         accentLabel: "STANDARDINSIGHT / 03",
         pattern: "blueprint",
-        liveUrl: "", // Verify link: paste your Standard-Insight demo URL
-        repoUrl: "https://github.com/ThineshkumarS/Standard-Insight", // Verify link from resume PDF
+        liveUrl: "",
+        repoUrl: "https://github.com/ThineshkumarSadhasivam/BIS-Standard",
         caseStudy: {
           overview:
             "Developed backend services using FastAPI and contributed to the data and vector-store components for standards and compliance-related information.",
@@ -230,40 +232,6 @@ const content = {
             "AI/ML recommendation & relationship exploration",
           ],
         },
-      },
-      // Reserved slots (04–06) to leave space for 6 total projects
-      {
-        id: "slot-04",
-        isPlaceholder: true,
-        slotNumber: "04",
-        title: "Project Slot 04",
-        year: "TBD",
-        category: "Full-Stack",
-        summary:
-          "Reserved space for your next full-stack web application or hackathon project.",
-        tags: ["React.js", "Node.js", "SQL"],
-      },
-      {
-        id: "slot-05",
-        isPlaceholder: true,
-        slotNumber: "05",
-        title: "Project Slot 05",
-        year: "TBD",
-        category: "AI/ML",
-        summary:
-          "Reserved space for an upcoming machine learning, deep learning, or CNN project.",
-        tags: ["Python", "AI/ML", "Data"],
-      },
-      {
-        id: "slot-06",
-        isPlaceholder: true,
-        slotNumber: "06",
-        title: "Project Slot 06",
-        year: "TBD",
-        category: "Mobile & IoT",
-        summary:
-          "Reserved space for a future Flutter, IoT, or open-source project.",
-        tags: ["Flutter", "REST APIs", "GitHub"],
       },
     ],
   },
@@ -499,6 +467,8 @@ const content = {
     kicker: "Open for Internships & Collaboration",
     lede: "Looking for Full Stack Web Development Internships, hackathon collaborations, and opportunities to build real-world software.",
     responseTime: "Available via email, phone, and LinkedIn",
+    web3FormsKey: "", // Or set VITE_WEB3FORMS_KEY in .env
+    formEndpoint: "", // Or set VITE_FORMSPREE_ENDPOINT in .env
     topics: [
       "Full-Stack Internship",
       "Project Collaboration",
