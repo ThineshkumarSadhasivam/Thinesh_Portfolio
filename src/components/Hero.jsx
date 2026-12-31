@@ -62,9 +62,9 @@ export default function Hero() {
       >
         <p
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-[34%] z-0 -translate-y-1/2 text-center font-heading leading-[0.8] text-paper sm:top-[38%]"
+          className="pointer-events-none absolute inset-x-0 top-[56%] z-0 -translate-y-1/2 text-center font-heading leading-[0.8] text-paper sm:top-[52%]"
         >
-          <span className="inline-flex max-w-full flex-nowrap justify-center text-[clamp(2.7rem,13.2vw,13rem)]">
+          <span className="inline-flex max-w-full flex-nowrap justify-center text-[clamp(2.6rem,11.8vw,11.5rem)]">
             {hero.word.split("").map((char, i) => (
               <span key={`${char}-${i}`} className="inline-block overflow-hidden">
                 <span className="hero-letter inline-block">{char}</span>
@@ -73,12 +73,12 @@ export default function Hero() {
           </span>
         </p>
 
-        <div className="pointer-events-none absolute inset-x-0 top-16 bottom-36 z-10 flex items-end justify-center sm:bottom-32">
+        <div className="pointer-events-none absolute inset-x-0 top-56 bottom-36 z-10 flex items-end justify-center sm:top-44 sm:bottom-32">
           <img
             ref={portraitRef}
             src={portrait.src}
             alt={portrait.alt}
-            className="h-full w-auto max-w-[min(88vw,500px)] object-contain object-bottom select-none"
+            className="h-full w-auto max-w-[min(86vw,460px)] object-contain object-bottom select-none"
             draggable="false"
           />
         </div>
@@ -86,25 +86,26 @@ export default function Hero() {
         <div ref={metaRef} className="pointer-events-none absolute inset-0 z-20">
           <div
             data-meta
-            className="absolute top-28 right-8 left-12 max-w-sm sm:top-32 sm:left-16"
+            className="pointer-events-auto absolute inset-x-7 top-24 flex flex-col gap-4 sm:inset-x-12 sm:top-24 md:flex-row md:items-end md:justify-between md:gap-8"
           >
-            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-accent">
-              {hero.kicker}
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-paper/90 sm:text-base">
-              {hero.lede}
-            </p>
-            <div className="pointer-events-auto mt-5 flex flex-wrap items-center gap-4 text-[11px] uppercase tracking-[0.18em]">
+            <div className="max-w-xl">
+              <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-accent">
+                {hero.kicker}
+              </p>
+              <p className="mt-1.5 text-sm leading-relaxed text-paper/95 sm:text-base">
+                {hero.lede}
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-3 text-[11px] uppercase tracking-[0.18em]">
               <a
                 href={hero.primaryCta.href}
-                className="inline-flex items-center gap-2 border border-accent bg-accent px-3.5 py-2 font-medium text-ink transition-colors hover:bg-transparent hover:text-accent"
+                className="inline-flex items-center border border-accent bg-accent px-4 py-2 font-medium text-ink transition-colors hover:bg-transparent hover:text-accent"
               >
                 {hero.primaryCta.label}
-                <span aria-hidden="true">→</span>
               </a>
               <a
                 href={hero.secondaryCta.href}
-                className="inline-flex items-center gap-1.5 border-b border-line pb-1 text-paper/85 transition-colors hover:border-accent hover:text-accent"
+                className="inline-flex items-center border border-line px-4 py-2 text-paper/90 transition-colors hover:border-accent hover:text-accent"
               >
                 {hero.secondaryCta.label}
               </a>
@@ -133,7 +134,7 @@ export default function Hero() {
                 href="#about"
                 className="pointer-events-auto text-[10px] uppercase tracking-[0.22em] text-muted transition-colors hover:text-accent"
               >
-                Scroll to explore ↓
+                Scroll to explore
               </a>
             </div>
           </div>

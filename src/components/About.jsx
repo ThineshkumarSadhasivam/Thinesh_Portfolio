@@ -66,6 +66,22 @@ export default function About() {
                 ))}
               </div>
 
+              <div data-stagger className="mt-7">
+                <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-accent">
+                  Areas of Interest
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {about.interests.map((interest) => (
+                    <span
+                      key={interest}
+                      className="border border-line bg-surface px-3 py-1.5 text-[11px] uppercase tracking-[0.16em] text-paper/90"
+                    >
+                      {interest}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
               <div
                 data-stagger
                 className="mt-8 flex flex-wrap items-center gap-4 text-[11px] uppercase tracking-[0.18em]"
@@ -81,10 +97,6 @@ export default function About() {
                     }`}
                   >
                     <span>{link.label}</span>
-                    {link.note && (
-                      <span className="text-[9px] text-muted">({link.note})</span>
-                    )}
-                    <span aria-hidden="true">→</span>
                   </a>
                 ))}
               </div>
@@ -108,29 +120,38 @@ export default function About() {
               </div>
 
               <div data-stagger className="border border-line bg-surface/60 p-6">
-                <div className="flex items-center justify-between border-b border-line pb-3 text-[10px] uppercase tracking-[0.22em] text-muted">
-                  <span>How I Work</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3 text-[10px] uppercase tracking-[0.22em] text-muted">
+                  <span>Education</span>
                   <span className="text-accent">
                     {location} · {timezone}
                   </span>
                 </div>
                 <ul className="mt-4 divide-y divide-line">
-                  {about.principles.map((item) => (
-                    <li key={item.index} className="py-4 first:pt-1 last:pb-1">
-                      <div className="flex items-baseline gap-3">
-                        <span className="text-[11px] font-medium tabular-nums text-accent">
-                          {item.index}
-                        </span>
+                  {about.education.map((edu) => (
+                    <li key={edu.degree} className="py-4 first:pt-1 last:pb-1">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <h3 className="text-sm font-semibold tracking-wide text-paper">
-                          {item.title}
+                          {edu.degree}
                         </h3>
+                        <span className="text-[11px] tabular-nums text-accent">
+                          {edu.period}
+                        </span>
                       </div>
-                      <p className="mt-1.5 pl-7 text-sm leading-relaxed text-muted">
-                        {item.detail}
+                      <p className="mt-1 text-sm text-muted">{edu.school}</p>
+                      <p className="mt-1 text-xs uppercase tracking-[0.16em] text-paper/80">
+                        {edu.score}
                       </p>
                     </li>
                   ))}
                 </ul>
+                <div className="mt-4 border-t border-line pt-4">
+                  <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-accent">
+                    Leadership
+                  </p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted">
+                    {about.leadership}
+                  </p>
+                </div>
               </div>
             </div>
           </div>

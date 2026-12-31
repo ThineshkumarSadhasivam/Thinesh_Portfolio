@@ -63,7 +63,7 @@ export default function Nav() {
           aria-label="Sections"
           className="flex min-w-0 flex-1 items-center gap-5 overflow-x-auto text-[11px] uppercase tracking-[0.18em] text-muted [scrollbar-width:none] sm:justify-end [&::-webkit-scrollbar]:hidden"
         >
-          {content.nav.map((item, index) => {
+          {content.nav.map((item) => {
             const isActive = activeId === item.id
             return (
               <a
@@ -74,13 +74,6 @@ export default function Nav() {
                   isActive ? "text-paper" : ""
                 }`}
               >
-                <span
-                  className={`mr-1.5 hidden text-[9px] tabular-nums sm:inline ${
-                    isActive ? "text-accent" : "text-muted/60"
-                  }`}
-                >
-                  {String(index + 1).padStart(2, "0")}
-                </span>
                 {item.label}
                 <span
                   className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-accent transition-transform duration-300 ${

@@ -9,7 +9,6 @@ export default function Skills({ onJumpToSkill }) {
 
   const onReveal = (tl) => {
     const items = scopeRef.current?.querySelectorAll("[data-stagger]")
-    const bars = scopeRef.current?.querySelectorAll("[data-skill-bar]")
     if (items?.length) {
       gsap.set(items, { autoAlpha: 0, y: 20 })
       tl.to(
@@ -24,25 +23,13 @@ export default function Skills({ onJumpToSkill }) {
         "content+=0.05",
       )
     }
-    if (bars?.length) {
-      gsap.set(bars, { scaleX: 0 })
-      tl.to(
-        bars,
-        {
-          scaleX: 1,
-          duration: 0.75,
-          stagger: 0.04,
-          ease: "power2.out",
-        },
-        "content+=0.25",
-      )
-    }
   }
 
   const getProjectCount = (skillName) =>
     projects.items.filter(
       (project) =>
-        project.skills?.includes(skillName) || project.tags?.includes(skillName),
+        !project.isPlaceholder &&
+        (project.skills?.includes(skillName) || project.tags?.includes(skillName)),
     ).length
 
   return (
@@ -102,41 +89,35 @@ export default function Skills({ onJumpToSkill }) {
                   {group.summary}
                 </p>
 
-                <ul className="mt-6 space-y-5">
+                <ul className="mt-6 divide-y divide-line">
                   {group.items.map((skill) => {
                     const count = getProjectCount(skill.name)
                     const isLinked = count > 0
                     return (
-                      <li key={skill.name}>
-                        <div className="flex items-baseline justify-between gap-2">
-                          {isLinked ? (
-                            <button
-                              type="button"
-                              onClick={() => onJumpToSkill(skill.name)}
-                              className="cursor-pointer text-left text-sm font-medium text-paper transition-colors hover:text-accent"
-                            >
-                              {skill.name}
-                              <span className="ml-2 text-[10px] uppercase tracking-[0.16em] text-accent/90">
-                                {count} {count === 1 ? "project" : "projects"} ↑
-                              </span>
-                            </button>
-                          ) : (
-                            <span className="text-sm font-medium text-paper">
-                              {skill.name}
-                            </span>
-                          )}
-                          <span className="text-[11px] tabular-nums text-muted">
-                            {skill.level}%
-                          </span>
+                      <li
+                        key={skill.name}
+                        className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                      >
+                        <div>
+                          <p className="text-sm font-medium text-paper">
+                            {skill.name}
+                          </p>
+                          <p className="mt-0.5 text-xs text-muted">{skill.note}</p>
                         </div>
-                        <p className="mt-0.5 text-xs text-muted">{skill.note}</p>
-                        <div className="mt-2 h-1 w-full overflow-hidden bg-line">
-                          <div
-                            data-skill-bar
-                            className="h-full origin-left bg-accent"
-                            style={{ width: `${skill.level}%` }}
+                        {isLinked ? (
+                          <button
+                            type="button"
+                            onClick={() => onJumpToSkill(skill.name)}
+                            className="shrink-0 cursor-pointer border border-accent/50 bg-accent/10 px-2 py-1 text-[10px] uppercase tracking-[0.14em] text-accent transition-colors hover:bg-accent hover:text-ink"
+                          >
+                            {count} {count === 1 ? "proj" : "projs"}
+                          </button>
+                        ) : (
+                          <span
+                            className="h-1.5 w-1.5 shrink-0 rounded-full bg-line"
+                            aria-hidden="true"
                           />
-                        </div>
+                        )}
                       </li>
                     )
                   })}
@@ -147,18 +128,34 @@ export default function Skills({ onJumpToSkill }) {
 
           <div
             data-stagger
-            className="mt-8 flex flex-wrap items-center gap-3 border border-line bg-surface/60 px-6 py-5"
+            className="mt-8 grid gap-4 md:grid-cols-[1.3fr_0.7fr]"
           >
-            <span className="mr-2 text-[10px] font-medium uppercase tracking-[0.22em] text-accent">
-              Daily Tools
-            </span>
-            {skills.tools.map((tool) => (
-              <span
-                key={tool}
-                className="border border-line px-3 py-1 text-[11px] uppercase tracking-[0.16em] text-paper/85"
-              >
-                {tool}
+            <div className="flex flex-wrap items-center gap-2.5 border border-line bg-surface/60 px-6 py-5">
+              <span className="mr-2 text-[10px] font-medium uppercase tracking-[0.22em] text-accent">
+                Tools & Stack
               </span>
+              {skills.tools.map((tool) => (
+                <span
+                  key={tool}
+                  className="border border-line px-3 py-1 text-[11px] uppercase tracking-[0.16em] text-paper/85"
+                >
+                  {tool}
+                </span>
+              ))}
+            </div>
+
+            {skills.softSkills?.map((soft) => (
+              <div
+                key={soft.title}
+                className="border border-line bg-surface/60 px-6 py-5"
+              >
+                <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-accent">
+                  Soft Skills · {soft.title}
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-paper/85">
+                  {soft.detail}
+                </p>
+              </div>
             ))}
           </div>
         </div>

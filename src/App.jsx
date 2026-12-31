@@ -56,6 +56,7 @@ export default function App() {
         certificate={selectedCertificate}
         onClose={() => setSelectedCertificate(null)}
         onJumpToSkill={handleJumpToSkill}
+        onOpenProject={setSelectedProject}
       />
     </>
   )

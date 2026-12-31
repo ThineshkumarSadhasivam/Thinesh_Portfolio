@@ -138,7 +138,7 @@ export default function Journey({ onOpenProject, onOpenCertificate }) {
                               onClick={() => onOpenProject(relatedProject)}
                               className="cursor-pointer border border-line px-3 py-1.5 text-accent transition-colors hover:border-accent hover:bg-accent hover:text-ink"
                             >
-                              Project: {relatedProject.title} →
+                              Project: {relatedProject.title}
                             </button>
                           )}
                           {relatedCert && (
@@ -147,7 +147,7 @@ export default function Journey({ onOpenProject, onOpenCertificate }) {
                               onClick={() => onOpenCertificate(relatedCert)}
                               className="cursor-pointer border border-line px-3 py-1.5 text-paper/85 transition-colors hover:border-accent hover:text-accent"
                             >
-                              Cert: {relatedCert.year} →
+                              Award: {relatedCert.date || relatedCert.year}
                             </button>
                           )}
                         </div>

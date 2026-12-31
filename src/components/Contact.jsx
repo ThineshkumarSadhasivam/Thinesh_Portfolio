@@ -12,11 +12,13 @@ const INITIAL_FORM = {
 
 export default function Contact() {
   const scopeRef = useRef(null)
-  const { contact, email, socials, availability, location, timezone } = content
+  const { contact, email, phone, phoneHref, socials, availability, location, timezone } =
+    content
   const [form, setForm] = useState(INITIAL_FORM)
   const [error, setError] = useState("")
   const [submitted, setSubmitted] = useState(null)
   const [copiedEmail, setCopiedEmail] = useState(false)
+  const [copiedPhone, setCopiedPhone] = useState(false)
 
   const onReveal = (tl) => {
     const items = scopeRef.current?.querySelectorAll("[data-stagger]")
@@ -45,6 +47,16 @@ export default function Contact() {
     }
   }
 
+  const handleCopyPhone = async () => {
+    try {
+      await navigator.clipboard.writeText(phone)
+      setCopiedPhone(true)
+      window.setTimeout(() => setCopiedPhone(false), 2000)
+    } catch {
+      setCopiedPhone(false)
+    }
+  }
+
   const handleChange = (event) => {
     const { name, value } = event.target
     setForm((prev) => ({ ...prev, [name]: value }))
@@ -66,7 +78,7 @@ export default function Contact() {
   }
 
   const mailtoHref = `mailto:${email}?subject=${encodeURIComponent(
-    `[${form.topic}] Inquiry from ${form.name || "Portfolio"}`,
+    `[${form.topic}] Message from ${form.name || "Portfolio"}`,
   )}&body=${encodeURIComponent(form.message)}`
 
   return (
@@ -110,7 +122,7 @@ export default function Contact() {
                 data-stagger
                 className="mt-8 border border-line bg-surface p-6"
               >
-                <div className="flex items-center justify-between gap-3 text-[10px] uppercase tracking-[0.22em] text-muted">
+                <div className="flex flex-wrap items-center justify-between gap-3 text-[10px] uppercase tracking-[0.22em] text-muted">
                   <span className="flex items-center gap-2">
                     <span
                       className="h-1.5 w-1.5 rounded-full bg-accent"
@@ -120,32 +132,43 @@ export default function Contact() {
                   </span>
                   <span>{timezone}</span>
                 </div>
-                <p className="mt-4 font-heading text-2xl tracking-wide text-paper break-all sm:text-3xl">
+                <p className="mt-4 text-base font-semibold text-paper break-all sm:text-lg">
                   {email}
                 </p>
-                <p className="mt-1 text-xs text-muted">
-                  {location} · {contact.responseTime}
+                <p className="mt-1 text-sm text-muted">
+                  <a href={phoneHref} className="transition-colors hover:text-accent">
+                    +91 {phone}
+                  </a>{" "}
+                  · {location}
                 </p>
-                <div className="mt-5 flex flex-wrap gap-3 text-[11px] uppercase tracking-[0.18em]">
+                <p className="mt-1 text-xs text-muted">{contact.responseTime}</p>
+                <div className="mt-5 flex flex-wrap gap-2.5 text-[11px] uppercase tracking-[0.18em]">
                   <button
                     type="button"
                     onClick={handleCopyEmail}
-                    className="cursor-pointer border border-accent bg-accent px-4 py-2 font-medium text-ink transition-colors hover:bg-transparent hover:text-accent"
+                    className="cursor-pointer border border-accent bg-accent px-3.5 py-2 font-medium text-ink transition-colors hover:bg-transparent hover:text-accent"
                   >
                     {copiedEmail ? "Email Copied ✓" : "Copy Email"}
                   </button>
+                  <button
+                    type="button"
+                    onClick={handleCopyPhone}
+                    className="cursor-pointer border border-line px-3.5 py-2 text-paper/90 transition-colors hover:border-accent hover:text-accent"
+                  >
+                    {copiedPhone ? "Phone Copied ✓" : "Copy Phone"}
+                  </button>
                   <a
                     href={`mailto:${email}`}
-                    className="border border-line px-4 py-2 text-paper/90 transition-colors hover:border-accent hover:text-accent"
+                    className="border border-line px-3.5 py-2 text-paper/90 transition-colors hover:border-accent hover:text-accent"
                   >
-                    Open Mail App ↗
+                    Mail App
                   </a>
                 </div>
               </div>
 
               <div data-stagger className="mt-8">
                 <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-muted">
-                  Directory & Socials
+                  Profiles & Direct Links
                 </p>
                 <ul className="mt-3 divide-y divide-line border-y border-line">
                   {socials.map((social) => {
@@ -158,12 +181,11 @@ export default function Contact() {
                           rel={isExternal ? "noreferrer" : undefined}
                           className="group flex items-center justify-between gap-4 py-3.5 text-sm transition-colors hover:text-accent"
                         >
-                          <span className="font-medium text-paper group-hover:text-accent">
+                          <span className="shrink-0 font-medium text-paper group-hover:text-accent">
                             {social.label}
                           </span>
-                          <span className="flex items-center gap-2 text-xs text-muted group-hover:text-accent">
-                            {social.handle}
-                            <span aria-hidden="true">↗</span>
+                          <span className="flex min-w-0 items-center gap-2 truncate text-xs text-muted group-hover:text-accent">
+                            <span className="truncate">{social.handle}</span>
                           </span>
                         </a>
                       </li>
@@ -179,7 +201,7 @@ export default function Contact() {
                   Send a Note
                 </h3>
                 <span className="text-[10px] uppercase tracking-[0.2em] text-accent">
-                  Mockup Form
+                  Preview Form
                 </span>
               </div>
 
@@ -187,7 +209,7 @@ export default function Contact() {
                 <div className="mt-6 space-y-4">
                   <div className="border border-accent/60 bg-ink p-5">
                     <p className="text-[10px] uppercase tracking-[0.22em] text-accent">
-                      Simulated Send Complete · {submitted.timestamp}
+                      Message Preview Saved · {submitted.timestamp}
                     </p>
                     <p className="mt-2 text-base font-medium text-paper">
                       Thanks, {submitted.name}.
@@ -195,8 +217,8 @@ export default function Contact() {
                     <p className="mt-1 text-sm leading-relaxed text-muted">
                       Your message about{" "}
                       <span className="text-paper">{submitted.topic}</span> was
-                      captured locally as a preview. Connect this form to
-                      Formspree, Resend, or your API when you go live.
+                      captured locally. Connect this form to Formspree or your
+                      own API to receive submissions directly.
                     </p>
                     <blockquote className="mt-4 border-l-2 border-accent pl-3 text-sm text-paper/85">
                       {submitted.message}
@@ -222,7 +244,7 @@ export default function Contact() {
                         name="name"
                         value={form.name}
                         onChange={handleChange}
-                        placeholder="Alex Rivera"
+                        placeholder="Recruiter or collaborator"
                         className="mt-2 w-full border border-line bg-ink px-3.5 py-2.5 text-sm text-paper placeholder:text-muted/50 focus:border-accent focus:outline-none"
                       />
                     </label>
@@ -235,7 +257,7 @@ export default function Contact() {
                         name="email"
                         value={form.email}
                         onChange={handleChange}
-                        placeholder="you@domain.com"
+                        placeholder="you@company.com"
                         className="mt-2 w-full border border-line bg-ink px-3.5 py-2.5 text-sm text-paper placeholder:text-muted/50 focus:border-accent focus:outline-none"
                       />
                     </label>
@@ -277,7 +299,7 @@ export default function Contact() {
                       rows={4}
                       value={form.message}
                       onChange={handleChange}
-                      placeholder="Share a quick outline of your project, timeline, or idea..."
+                      placeholder="Share details about the internship, project, or collaboration..."
                       className="mt-2 w-full resize-y border border-line bg-ink px-3.5 py-2.5 text-sm text-paper placeholder:text-muted/50 focus:border-accent focus:outline-none"
                     />
                   </label>
@@ -296,13 +318,13 @@ export default function Contact() {
                       type="submit"
                       className="cursor-pointer border border-accent bg-accent px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.18em] text-ink transition-colors hover:bg-transparent hover:text-accent"
                     >
-                      Send Mockup Message →
+                      Send Message
                     </button>
                     <a
                       href={mailtoHref}
                       className="text-[11px] uppercase tracking-[0.18em] text-muted transition-colors hover:text-accent"
                     >
-                      Or use email app ↗
+                      Or use email app
                     </a>
                   </div>
                 </form>

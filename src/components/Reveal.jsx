@@ -34,26 +34,14 @@ function Outline({ className = "inset-0" }) {
   )
 }
 
-function Cursor({ label, className, fromX, fromY, flip = false }) {
+function Cursor({ label, className, fromX, fromY }) {
   return (
     <div
       data-reveal-cursor
       data-from-x={fromX}
       data-from-y={fromY}
-      className={`absolute flex items-center gap-1.5 text-accent ${className}`}
+      className={`absolute flex items-center text-accent ${className}`}
     >
-      <svg
-        width="13"
-        height="13"
-        viewBox="0 0 16 16"
-        aria-hidden="true"
-        className={flip ? "-scale-x-100 -scale-y-100" : undefined}
-      >
-        <path
-          fill="currentColor"
-          d="M1.1 1.1v11.4l3.3-3 2.7 4.8 1.9-.9-2.8-4.7 4.2-.1z"
-        />
-      </svg>
       <span className="text-[10px] font-medium uppercase tracking-[0.22em]">
         {label}
       </span>
@@ -180,8 +168,7 @@ export default function Reveal({
           label={label}
           fromX={42}
           fromY={26}
-          flip
-          className="right-3 bottom-3 flex-row-reverse"
+          className="right-3 bottom-3"
         />
       </div>
       <div data-reveal-content className={`relative ${contentClassName}`}>

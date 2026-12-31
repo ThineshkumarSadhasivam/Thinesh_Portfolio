@@ -11,8 +11,7 @@ export default function Footer() {
             {content.name}
           </p>
           <p className="mt-1 text-xs text-muted">
-            © {CURRENT_YEAR} · Built with mockup data in{" "}
-            <code className="text-paper/80">src/data/content.js</code>
+            © {CURRENT_YEAR} {content.name} · {content.role}
           </p>
         </div>
 
@@ -35,7 +34,7 @@ export default function Footer() {
           href="#hero"
           className="shrink-0 border border-line px-3.5 py-2 text-[10px] uppercase tracking-[0.2em] text-paper/90 transition-colors hover:border-accent hover:text-accent"
         >
-          Back to top ↑
+          Back to top
         </a>
       </div>
     </footer>
